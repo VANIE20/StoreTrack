@@ -1,0 +1,329 @@
+// ============================================
+// STORETRACK - PRODUCT FORM
+// src/pages/products/ProductForm.tsx
+// ============================================
+import { useState, useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useAuthStore } from '../../store/authStore'
+import { createProduct, updateProduct, getCategories, createCategory } from '../../supabase/products'
+import type { Product, Category, UnitType } from '../../types'
+import BarcodeScanner from '../../components/barcode/BarcodeScanner'
+
+const schema = z.object({
+  name: z.string().min(1, 'Product name is required'),
+  barcode: z.string().optional(),
+  sku: z.string().optional(),
+  category_id: z.string().optional(),
+  unit_type: z.enum(['piece', 'kg', 'liter', 'pack', 'gram', 'ml']),
+  price: z.string().min(1, 'Price is required'),
+  stock_qty: z.string(),
+  low_stock_threshold: z.string(),
+})
+
+// Keep numbers as a separate typed interface for submit
+interface FormData {
+  name: string
+  barcode?: string
+  sku?: string
+  category_id?: string
+  unit_type: UnitType
+  price: string
+  stock_qty: string
+  low_stock_threshold: string
+}
+
+const UNIT_TYPES: { value: UnitType; label: string }[] = [
+  { value: 'piece', label: 'Piece (pc)' },
+  { value: 'kg', label: 'Kilogram (kg)' },
+  { value: 'liter', label: 'Liter (L)' },
+  { value: 'pack', label: 'Pack (pk)' },
+  { value: 'gram', label: 'Gram (g)' },
+  { value: 'ml', label: 'Milliliter (ml)' },
+]
+
+interface Props {
+  product?: Product | null
+  onDone: (product?: Product) => void
+}
+
+export default function ProductForm({ product, onDone }: Props) {
+  const { user } = useAuthStore()
+  const business_id = user?.profile.business_id!
+
+  const [categories, setCategories] = useState<Category[]>([])
+  const [newCategory, setNewCategory] = useState('')
+  const [addingCategory, setAddingCategory] = useState<boolean>(false)
+  const [serverError, setServerError] = useState('')
+  const [showBarcodeScanner, setShowBarcodeScanner] = useState<boolean>(false)
+
+  const isEdit = !!product
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    resolver: zodResolver(schema) as any,
+    defaultValues: product
+      ? {
+          name: product.name,
+          barcode: product.barcode ?? '',
+          sku: product.sku,
+          category_id: product.category_id ?? '',
+          unit_type: product.unit_type,
+          price: String(product.price),
+          stock_qty: String(product.stock_qty),
+          low_stock_threshold: String(product.low_stock_threshold),
+        }
+      : {
+          unit_type: 'piece',
+          stock_qty: '0',
+          low_stock_threshold: '5',
+        },
+  })
+
+  useEffect(() => {
+    getCategories(business_id).then(setCategories)
+  }, [business_id])
+
+  const handleAddCategory = async () => {
+    if (!newCategory.trim()) return
+    setAddingCategory(true)
+    const cat = await createCategory(business_id, newCategory.trim())
+    if (cat) {
+      setCategories(prev => [...prev, cat])
+      setNewCategory('')
+    }
+    setAddingCategory(false)
+  }
+
+  const handleBarcodeScan = (barcode: string) => {
+    setValue('barcode', barcode)
+    setShowBarcodeScanner(false)
+  }
+
+  const onSubmit = async (data: FormData) => {
+    setServerError('')
+
+    const price = parseFloat(data.price)
+    const stock_qty = parseFloat(data.stock_qty)
+    const low_stock_threshold = parseFloat(data.low_stock_threshold)
+
+    if (isNaN(price) || price <= 0) { setServerError('Price must be greater than 0'); return }
+    if (isNaN(stock_qty) || stock_qty < 0) { setServerError('Stock cannot be negative'); return }
+
+    const formData = {
+      name: data.name,
+      barcode: data.barcode || undefined,
+      sku: data.sku || undefined,
+      category_id: data.category_id || undefined,
+      unit_type: data.unit_type,
+      price,
+      stock_qty,
+      low_stock_threshold: isNaN(low_stock_threshold) ? 5 : low_stock_threshold,
+    }
+
+    if (isEdit) {
+      const { product: updated, error } = await updateProduct(product.id, formData)
+      if (error) { setServerError(error); return }
+      onDone(updated ?? undefined)
+    } else {
+      const { product: created, error } = await createProduct(business_id, formData)
+      if (error) { setServerError(error); return }
+      onDone(created ?? undefined)
+    }
+  }
+
+  return (
+    <div className="max-w-xl mx-auto">
+
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-6">
+        <button onClick={() => onDone()} className="text-gray-400 hover:text-gray-700">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">{isEdit ? 'Edit product' : 'Add product'}</h1>
+          <p className="text-sm text-gray-500">{isEdit ? product.name : 'Create a new product'}</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-4">
+
+        {/* Error */}
+        {serverError && (
+          <div className="bg-red-50 text-red-600 text-sm rounded-xl px-4 py-3">{serverError}</div>
+        )}
+
+        {/* Name */}
+        <Field label="Product name *" error={errors.name?.message}>
+          <input
+            {...register('name')}
+            placeholder="e.g. Mang Juan Rice 5kg"
+            className={inputClass(!!errors.name)}
+          />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          {/* Barcode with scanner button */}
+          <Field label="Barcode" error={errors.barcode?.message}>
+            <div className="flex gap-2">
+              <input
+                {...register('barcode')}
+                placeholder="Scan or type"
+                className={`flex-1 ${inputClass(!!errors.barcode)}`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowBarcodeScanner(true)}
+                className="flex-shrink-0 w-10 h-10 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-50 hover:border-green-300 flex items-center justify-center text-gray-500 hover:text-green-600 transition-colors"
+                title="Scan barcode"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8}
+                    d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M15 3h4a2 2 0 012 2v4M15 21h4a2 2 0 002-2v-4M7 8v8M10 8v8M13 8v4M16 8v4M19 8v4" />
+                </svg>
+              </button>
+            </div>
+          </Field>
+
+          {/* SKU */}
+          <Field label="SKU (auto if blank)" error={errors.sku?.message}>
+            <input
+              {...register('sku')}
+              placeholder="e.g. RIC-1001"
+              className={inputClass(!!errors.sku)}
+            />
+          </Field>
+        </div>
+
+        {/* Category */}
+        <Field label="Category" error={undefined}>
+          <div className="flex gap-2">
+            <select {...register('category_id')} className={`flex-1 ${inputClass(false)}`}>
+              <option value="">— No category —</option>
+              {categories.map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-2 mt-2">
+            <input
+              value={newCategory}
+              onChange={e => setNewCategory(e.target.value)}
+              placeholder="New category name"
+              className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+              onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
+            />
+            <button
+              type="button"
+              onClick={handleAddCategory}
+              disabled={addingCategory}
+              className="px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50"
+            >
+              Add
+            </button>
+          </div>
+        </Field>
+
+        {/* Unit type */}
+        <Field label="Unit type *" error={errors.unit_type?.message}>
+          <select {...register('unit_type')} className={inputClass(!!errors.unit_type)}>
+            {UNIT_TYPES.map(u => (
+              <option key={u.value} value={u.value}>{u.label}</option>
+            ))}
+          </select>
+        </Field>
+
+        {/* Price */}
+        <Field label="Price (₱) *" error={errors.price?.message}>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₱</span>
+            <input
+              {...register('price')}
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              className={`${inputClass(!!errors.price)} pl-7`}
+            />
+          </div>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          {/* Stock */}
+          <Field label="Current stock *" error={errors.stock_qty?.message}>
+            <input
+              {...register('stock_qty')}
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0"
+              className={inputClass(!!errors.stock_qty)}
+            />
+          </Field>
+
+          {/* Low stock threshold */}
+          <Field label="Low stock alert at" error={errors.low_stock_threshold?.message}>
+            <input
+              {...register('low_stock_threshold')}
+              type="number"
+              min="0"
+              placeholder="5"
+              className={inputClass(!!errors.low_stock_threshold)}
+            />
+          </Field>
+        </div>
+
+        {/* Submit */}
+        <div className="flex gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => onDone()}
+            className="flex-1 border border-gray-200 text-gray-600 font-medium py-3 rounded-xl text-sm hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-green-300 text-white font-semibold py-3 rounded-xl text-sm transition-colors"
+          >
+            {isSubmitting ? 'Saving...' : isEdit ? 'Save changes' : 'Add product'}
+          </button>
+        </div>
+      </form>
+
+      {/* Barcode Scanner Modal */}
+      {showBarcodeScanner && (
+        <BarcodeScanner
+          onScan={handleBarcodeScan}
+          onClose={() => setShowBarcodeScanner(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1.5">{label}</label>
+      {children}
+      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+    </div>
+  )
+}
+
+function inputClass(hasError: boolean) {
+  return `w-full px-3 py-2.5 rounded-xl border text-sm focus:outline-none transition-colors ${
+    hasError
+      ? 'border-red-300 bg-red-50 focus:border-red-400'
+      : 'border-gray-200 bg-white focus:border-green-400'
+  }`
+}
