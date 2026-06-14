@@ -55,6 +55,10 @@ export async function signOut(): Promise<void> {
 }
 
 // ── REGISTER STAFF (called by admin only) ─────────────────────────────────
+// Creates the staff account via a secure backend endpoint (/api/create-staff)
+// using the Supabase service role key. This works even with public sign-ups
+// disabled, and verifies server-side that the caller is an active admin of
+// the target business before creating the account.
 export async function registerStaff(
   email: string,
   password: string,
@@ -63,31 +67,35 @@ export async function registerStaff(
   business_id: string
 ): Promise<{ success: boolean; error: string | null }> {
   try {
-    // Validate role on client side — RLS enforces it on the server too
+    // Validate role on client side — server re-validates too
     if (!['manager', 'cashier'].includes(role)) {
       return { success: false, error: 'Invalid role.' }
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim().toLowerCase(),
-      password,
-      options: {
-        data: { full_name, role, business_id },
+    const { data: sessionData } = await supabase.auth.getSession()
+    const token = sessionData.session?.access_token
+    if (!token) return { success: false, error: 'You must be logged in.' }
+
+    const res = await fetch('/api/create-staff', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        password,
+        full_name,
+        role,
+        business_id,
+      }),
     })
 
-    if (error) return { success: false, error: error.message }
-    if (!data.user) return { success: false, error: 'Registration failed.' }
+    const result = await res.json()
+    if (!res.ok || !result.success) {
+      return { success: false, error: result.error || 'Registration failed.' }
+    }
 
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      business_id,
-      full_name,
-      role,
-      is_active: true,
-    })
-
-    if (profileError) return { success: false, error: profileError.message }
     return { success: true, error: null }
   } catch {
     return { success: false, error: 'Something went wrong.' }
