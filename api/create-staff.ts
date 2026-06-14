@@ -61,6 +61,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Validate the token and get the calling user.
   const { data: callerData, error: callerError } = await admin.auth.getUser(token)
   if (callerError || !callerData.user) {
+    console.error('getUser failed:', {
+      tokenPrefix: token.slice(0, 20),
+      tokenLength: token.length,
+      supabaseUrl: SUPABASE_URL,
+      serviceKeyPrefix: SERVICE_ROLE_KEY?.slice(0, 15),
+      error: callerError,
+    })
     return res.status(401).json({ success: false, error: 'Invalid or expired session.' })
   }
 
