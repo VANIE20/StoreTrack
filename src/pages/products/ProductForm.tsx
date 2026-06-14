@@ -3,7 +3,7 @@
 // src/pages/products/ProductForm.tsx
 // ============================================
 import { useState, useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuthStore } from '../../store/authStore'
@@ -22,7 +22,6 @@ const schema = z.object({
   low_stock_threshold: z.string(),
 })
 
-// Keep numbers as a separate typed interface for submit
 interface FormData {
   name: string
   barcode?: string
@@ -36,12 +35,44 @@ interface FormData {
 
 const UNIT_TYPES: { value: UnitType; label: string }[] = [
   { value: 'piece', label: 'Piece (pc)' },
-  { value: 'kg', label: 'Kilogram (kg)' },
+  { value: 'kg',    label: 'Kilogram (kg)' },
   { value: 'liter', label: 'Liter (L)' },
-  { value: 'pack', label: 'Pack (pk)' },
-  { value: 'gram', label: 'Gram (g)' },
-  { value: 'ml', label: 'Milliliter (ml)' },
+  { value: 'pack',  label: 'Pack (pk)' },
+  { value: 'gram',  label: 'Gram (g)' },
+  { value: 'ml',    label: 'Milliliter (ml)' },
 ]
+
+// ── Bulk-container config (same logic as AdjustStock) ───────────────────────
+interface BulkConfig {
+  label: string
+  inputLabel: string
+  sizeLabel: string
+  sizeUnit: string
+  presets: number[]
+  defaultSize: string
+}
+
+function getBulkConfig(unit_type: UnitType): BulkConfig | null {
+  switch (unit_type) {
+    case 'kg':
+      return { label: 'sack / bag', inputLabel: 'Number of sacks', sizeLabel: 'Size per sack (kg)', sizeUnit: 'kg', presets: [25, 30, 50], defaultSize: '50' }
+    case 'gram':
+      return { label: 'sack / bag', inputLabel: 'Number of sacks', sizeLabel: 'Size per sack (kg)', sizeUnit: 'kg', presets: [1, 5, 25], defaultSize: '1' }
+    case 'liter':
+      return { label: 'container / bottle', inputLabel: 'Number of containers', sizeLabel: 'Size per container (L)', sizeUnit: 'L', presets: [1, 5, 20], defaultSize: '1' }
+    case 'ml':
+      return { label: 'container / bottle', inputLabel: 'Number of containers', sizeLabel: 'Size per container (mL)', sizeUnit: 'mL', presets: [250, 500, 1000], defaultSize: '500' }
+    default:
+      return null
+  }
+}
+
+function sizeToProductUnit(sizeInBulkUnit: number, unit_type: UnitType): number {
+  if (unit_type === 'gram') return sizeInBulkUnit * 1000
+  return sizeInBulkUnit
+}
+
+function fmt(n: number) { return n % 1 === 0 ? String(n) : n.toFixed(2) }
 
 interface Props {
   product?: Product | null
@@ -58,12 +89,18 @@ export default function ProductForm({ product, onDone }: Props) {
   const [serverError, setServerError] = useState('')
   const [showBarcodeScanner, setShowBarcodeScanner] = useState<boolean>(false)
 
+  // Bulk stock entry state
+  const [useBulk, setUseBulk] = useState(false)
+  const [bulkCount, setBulkCount] = useState('')
+  const [bulkSize, setBulkSize] = useState('')
+
   const isEdit = !!product
 
   const {
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema) as any,
@@ -84,6 +121,26 @@ export default function ProductForm({ product, onDone }: Props) {
           low_stock_threshold: '5',
         },
   })
+
+  // Watch unit_type so the bulk helper reacts live
+  const watchedUnit = useWatch({ control, name: 'unit_type' }) as UnitType
+  const bulkConfig = getBulkConfig(watchedUnit)
+
+  // Reset bulk state when unit type changes
+  useEffect(() => {
+    setUseBulk(false)
+    setBulkCount('')
+    setBulkSize(getBulkConfig(watchedUnit)?.defaultSize ?? '')
+  }, [watchedUnit])
+
+  // Sync bulk total → stock_qty field
+  const bulkSizeInUnit = sizeToProductUnit(parseFloat(bulkSize) || 0, watchedUnit)
+  const bulkTotal = (parseFloat(bulkCount) || 0) * bulkSizeInUnit
+  useEffect(() => {
+    if (useBulk && bulkConfig) {
+      setValue('stock_qty', bulkTotal > 0 ? fmt(bulkTotal) : '0')
+    }
+  }, [useBulk, bulkTotal, bulkConfig, setValue])
 
   useEffect(() => {
     getCategories(business_id).then(setCategories)
@@ -155,7 +212,6 @@ export default function ProductForm({ product, onDone }: Props) {
 
       <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-4">
 
-        {/* Error */}
         {serverError && (
           <div className="bg-red-50 text-red-600 text-sm rounded-xl px-4 py-3">{serverError}</div>
         )}
@@ -170,7 +226,7 @@ export default function ProductForm({ product, onDone }: Props) {
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          {/* Barcode with scanner button */}
+          {/* Barcode */}
           <Field label="Barcode" error={errors.barcode?.message}>
             <div className="flex gap-2">
               <input
@@ -255,20 +311,20 @@ export default function ProductForm({ product, onDone }: Props) {
           </div>
         </Field>
 
+        {/* ── Stock qty with bulk helper ─────────────────────── */}
         <div className="grid grid-cols-2 gap-3">
-          {/* Stock */}
           <Field label="Current stock *" error={errors.stock_qty?.message}>
             <input
               {...register('stock_qty')}
               type="number"
-              step="0.01"
+              step="any"
               min="0"
               placeholder="0"
-              className={inputClass(!!errors.stock_qty)}
+              disabled={useBulk && !!bulkConfig}
+              className={`${inputClass(!!errors.stock_qty)} ${useBulk && bulkConfig ? 'bg-gray-50 text-gray-400' : ''}`}
             />
           </Field>
 
-          {/* Low stock threshold */}
           <Field label="Low stock alert at" error={errors.low_stock_threshold?.message}>
             <input
               {...register('low_stock_threshold')}
@@ -279,6 +335,96 @@ export default function ProductForm({ product, onDone }: Props) {
             />
           </Field>
         </div>
+
+        {/* Bulk entry panel — only for weight/volume units */}
+        {bulkConfig && (
+          <div className="bg-gray-50 rounded-xl p-3 space-y-2">
+            <label className="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useBulk}
+                onChange={e => {
+                  setUseBulk(e.target.checked)
+                  if (!e.target.checked) setValue('stock_qty', '0')
+                }}
+                className="rounded accent-green-600"
+              />
+              Enter opening stock by {bulkConfig.label}
+            </label>
+
+            {useBulk && (
+              <div className="space-y-2 pt-1">
+                {/* Preset sizes */}
+                <div>
+                  <p className="text-xs text-gray-400 mb-1">Common sizes ({bulkConfig.sizeUnit})</p>
+                  <div className="flex gap-1.5 flex-wrap">
+                    {bulkConfig.presets.map(p => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setBulkSize(String(p))}
+                        className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+                          bulkSize === String(p)
+                            ? 'bg-green-600 text-white border-green-600'
+                            : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                        }`}
+                      >
+                        {p} {bulkConfig.sizeUnit}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setBulkSize('')}
+                      className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+                        bulkSize !== '' && !bulkConfig.presets.includes(parseFloat(bulkSize))
+                          ? 'bg-green-600 text-white border-green-600'
+                          : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                      }`}
+                    >
+                      Custom
+                    </button>
+                  </div>
+                </div>
+
+                {/* Count + size inputs */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.inputLabel}</label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={bulkCount}
+                      onChange={e => setBulkCount(e.target.value)}
+                      placeholder="e.g. 2"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.sizeLabel}</label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={bulkSize}
+                      onChange={e => setBulkSize(e.target.value)}
+                      placeholder={bulkConfig.defaultSize}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                    />
+                  </div>
+                </div>
+
+                {/* Running total */}
+                {bulkTotal > 0 && (
+                  <div className="text-xs text-gray-500 pt-0.5">
+                    {fmt(parseFloat(bulkCount))} × {fmt(parseFloat(bulkSize))} {bulkConfig.sizeUnit}
+                    {' '}= <span className="font-semibold text-gray-700">{fmt(bulkTotal)} {watchedUnit}</span> opening stock
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Submit */}
         <div className="flex gap-3 pt-2">
@@ -299,7 +445,6 @@ export default function ProductForm({ product, onDone }: Props) {
         </div>
       </form>
 
-      {/* Barcode Scanner Modal */}
       {showBarcodeScanner && (
         <BarcodeScanner
           onScan={handleBarcodeScan}

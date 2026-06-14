@@ -1,5 +1,5 @@
 // ============================================
-// STORETRACK - useAuth HOOK
+// STORETRACK - useAuth HOOK (SECURED)
 // src/hooks/useAuth.ts
 // ============================================
 import { useEffect } from 'react'
@@ -8,23 +8,30 @@ import { getCurrentUser } from '../supabase/auth'
 import { useAuthStore } from '../store/authStore'
 
 export function useAuth() {
-  const { user, isLoading, isAuthenticated, setUser, setLoading, logout, hasRole } =
-    useAuthStore()
+  const { user, isLoading, isAuthenticated, setUser, logout, hasRole } = useAuthStore()
 
   useEffect(() => {
-    // Get initial session
     getCurrentUser().then((authUser) => {
       setUser(authUser)
+      if (!authUser) logout()
     })
 
-    // Listen for auth changes (login, logout, token refresh)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (event === 'SIGNED_OUT' || !session) {
           logout()
+          // Navigation is handled by ProtectedRoute — no useNavigate needed here
           return
         }
         if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          const authUser = await getCurrentUser()
+          if (!authUser) {
+            logout()
+            return
+          }
+          setUser(authUser)
+        }
+        if (event === 'USER_UPDATED') {
           const authUser = await getCurrentUser()
           setUser(authUser)
         }

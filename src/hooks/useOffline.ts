@@ -25,7 +25,7 @@ export function useOffline() {
     refreshPending()
 
     // Start background sync
-    const cleanup = startSyncWatcher((synced) => {
+    const cleanup = startSyncWatcher((_synced) => {
       setLastSynced(new Date())
       refreshPending()
     })

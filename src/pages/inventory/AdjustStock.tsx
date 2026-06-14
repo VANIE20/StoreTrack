@@ -14,6 +14,75 @@ interface Props {
   onDone: (product_id: string, qty_after: number) => void
 }
 
+// ── Bulk-container config per unit type ─────────────────────────────────────
+type BulkMode = 'sack' | 'container' | null
+
+interface BulkConfig {
+  mode: BulkMode
+  label: string           // e.g. "sack/bag", "container/bottle"
+  inputLabel: string      // e.g. "Number of sacks", "Number of containers"
+  sizeLabel: string       // e.g. "Size per sack (kg)", "Size per container (L)"
+  sizeUnit: string        // the base unit for the size field
+  presets: number[]       // common sizes to quick-select
+  defaultSize: string
+}
+
+function getBulkConfig(unit_type: string): BulkConfig | null {
+  switch (unit_type) {
+    case 'kg':
+      return {
+        mode: 'sack',
+        label: 'sack / bag',
+        inputLabel: 'Number of sacks',
+        sizeLabel: 'Size per sack (kg)',
+        sizeUnit: 'kg',
+        presets: [25, 30, 50],
+        defaultSize: '50',
+      }
+    case 'gram':
+      return {
+        mode: 'sack',
+        label: 'sack / bag',
+        inputLabel: 'Number of sacks',
+        sizeLabel: 'Size per sack (kg)',
+        sizeUnit: 'kg',
+        presets: [1, 5, 25],
+        defaultSize: '1',
+      }
+    case 'liter':
+      return {
+        mode: 'container',
+        label: 'container / bottle',
+        inputLabel: 'Number of containers',
+        sizeLabel: 'Size per container (L)',
+        sizeUnit: 'L',
+        presets: [1, 5, 20],
+        defaultSize: '1',
+      }
+    case 'ml':
+      return {
+        mode: 'container',
+        label: 'container / bottle',
+        inputLabel: 'Number of containers',
+        sizeLabel: 'Size per container (mL)',
+        sizeUnit: 'mL',
+        presets: [250, 500, 1000],
+        defaultSize: '500',
+      }
+    default:
+      return null
+  }
+}
+
+// Convert bulk size to the product's actual unit
+// e.g. kg sack → grams if unit_type === 'gram'
+// e.g. liter container → ml if unit_type === 'ml'
+function sizeToProductUnit(sizeInBulkUnit: number, unit_type: string): number {
+  if (unit_type === 'gram') return sizeInBulkUnit * 1000   // kg → g
+  if (unit_type === 'ml')   return sizeInBulkUnit           // mL stays mL
+  return sizeInBulkUnit                                      // kg→kg, L→L
+}
+
 export default function AdjustStock({ product, onClose, onDone }: Props) {
   const { user } = useAuthStore()
   const [type, setType] = useState<'restock' | 'correction'>('restock')
@@ -22,27 +91,31 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  // Sack-based restock helper (for kg/gram products bought in sacks)
-  const isWeightUnit = product.unit_type === 'kg' || product.unit_type === 'gram'
-  const [useSacks, setUseSacks] = useState(false)
-  const [sackCount, setSackCount] = useState('')
-  const [sackSize, setSackSize] = useState('50') // default 50kg sack
+  const bulkConfig = getBulkConfig(product.unit_type)
+  const [useBulk, setUseBulk] = useState(false)
+  const [bulkCount, setBulkCount] = useState('')
+  const [bulkSize, setBulkSize] = useState(bulkConfig?.defaultSize ?? '')
 
   const business_id = user?.profile.business_id!
-  const sackTotalKg = (parseFloat(sackCount) || 0) * (parseFloat(sackSize) || 0)
-  // If product unit is grams, convert sack kg total to grams (1kg = 1000g)
-  const sackTotalInUnit = product.unit_type === 'gram' ? sackTotalKg * 1000 : sackTotalKg
-  const numAmount = (useSacks && type === 'restock') ? sackTotalInUnit : (parseFloat(amount) || 0)
 
-  // For restock, amount is always added.
-  // For correction, the amount represents the NEW total stock — qty_change is the difference.
+  // Total units added via bulk mode
+  const bulkSizeInUnit = sizeToProductUnit(parseFloat(bulkSize) || 0, product.unit_type)
+  const bulkTotal = (parseFloat(bulkCount) || 0) * bulkSizeInUnit
+
+  // The effective numeric amount
+  const numAmount = (useBulk && type === 'restock')
+    ? bulkTotal
+    : (parseFloat(amount) || 0)
+
   const qty_change = type === 'restock' ? numAmount : numAmount - product.stock_qty
   const preview = product.stock_qty + qty_change
 
+  const fmt = (n: number) => n % 1 === 0 ? String(n) : n.toFixed(2)
+
   const handleSubmit = async () => {
-    if (useSacks && type === 'restock') {
-      if (numAmount <= 0) {
-        setError('Please enter the number of sacks and sack size.')
+    if (useBulk && type === 'restock') {
+      if (bulkTotal <= 0) {
+        setError(`Please enter the number of ${bulkConfig?.label ?? 'containers'} and size.`)
         return
       }
     } else if (!amount || numAmount < 0) {
@@ -105,7 +178,7 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
           <div className="bg-gray-50 rounded-xl px-3 py-2.5 flex items-center justify-between text-sm">
             <span className="text-gray-500">Current stock</span>
             <span className="font-semibold text-gray-900">
-              {product.stock_qty} {unitLabel(product.unit_type)}
+              {fmt(product.stock_qty)} {unitLabel(product.unit_type)}
             </span>
           </div>
 
@@ -122,7 +195,7 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
               Restock
             </button>
             <button
-              onClick={() => { setType('correction'); setAmount(''); setUseSacks(false); setSackCount(''); setError('') }}
+              onClick={() => { setType('correction'); setAmount(''); setUseBulk(false); setBulkCount(''); setError('') }}
               className={`text-sm font-medium py-2.5 rounded-xl border transition-colors ${
                 type === 'correction'
                   ? 'bg-orange-50 border-orange-200 text-orange-700'
@@ -133,58 +206,97 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
             </button>
           </div>
 
-          {/* Sack-based restock helper (weight-based products only) */}
-          {isWeightUnit && type === 'restock' && (
+          {/* ── Bulk restock helper (kg, gram, liter, ml) ── */}
+          {bulkConfig && type === 'restock' && (
             <div className="bg-gray-50 rounded-xl p-3 space-y-2">
+
+              {/* Toggle */}
               <label className="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={useSacks}
-                  onChange={e => { setUseSacks(e.target.checked); setError('') }}
+                  checked={useBulk}
+                  onChange={e => { setUseBulk(e.target.checked); setBulkCount(''); setError('') }}
                   className="rounded accent-green-600"
                 />
-                Restock by sack/bag
+                Restock by {bulkConfig.label}
               </label>
 
-              {useSacks && (
-                <div className="grid grid-cols-2 gap-2 pt-1">
+              {useBulk && (
+                <div className="space-y-2 pt-1">
+
+                  {/* Preset size quick-select */}
                   <div>
-                    <label className="text-xs text-gray-400 mb-1 block">Number of sacks</label>
-                    <input
-                      type="number"
-                      step="any"
-                      min="0"
-                      value={sackCount}
-                      onChange={e => { setSackCount(e.target.value); setError('') }}
-                      placeholder="e.g. 1"
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
-                      autoFocus
-                    />
+                    <p className="text-xs text-gray-400 mb-1">Common sizes ({bulkConfig.sizeUnit})</p>
+                    <div className="flex gap-1.5 flex-wrap">
+                      {bulkConfig.presets.map(p => (
+                        <button
+                          key={p}
+                          onClick={() => { setBulkSize(String(p)); setError('') }}
+                          className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+                            bulkSize === String(p)
+                              ? 'bg-green-600 text-white border-green-600'
+                              : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                          }`}
+                        >
+                          {p} {bulkConfig.sizeUnit}
+                        </button>
+                      ))}
+                      <button
+                        onClick={() => { setBulkSize(''); setError('') }}
+                        className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+                          !bulkConfig.presets.includes(parseFloat(bulkSize))
+                            ? 'bg-green-600 text-white border-green-600'
+                            : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                        }`}
+                      >
+                        Custom
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-xs text-gray-400 mb-1 block">Size per sack (kg)</label>
-                    <input
-                      type="number"
-                      step="any"
-                      min="0"
-                      value={sackSize}
-                      onChange={e => { setSackSize(e.target.value); setError('') }}
-                      placeholder="e.g. 50"
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
-                    />
+
+                  {/* Count + Size inputs */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.inputLabel}</label>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        value={bulkCount}
+                        onChange={e => { setBulkCount(e.target.value); setError('') }}
+                        placeholder="e.g. 2"
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                        autoFocus
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.sizeLabel}</label>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        value={bulkSize}
+                        onChange={e => { setBulkSize(e.target.value); setError('') }}
+                        placeholder={`e.g. ${bulkConfig.defaultSize}`}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                      />
+                    </div>
                   </div>
-                  {sackTotalKg > 0 && (
-                    <p className="col-span-2 text-xs text-gray-500">
-                      = {sackTotalInUnit % 1 === 0 ? sackTotalInUnit : sackTotalInUnit.toFixed(2)} {unitLabel(product.unit_type)} added to stock
-                    </p>
+
+                  {/* Running total */}
+                  {bulkTotal > 0 && (
+                    <div className="text-xs text-gray-500 pt-0.5">
+                      {fmt(parseFloat(bulkCount))} × {fmt(parseFloat(bulkSize))} {bulkConfig.sizeUnit}
+                      {' '}= <span className="font-semibold text-gray-700">{fmt(bulkTotal)} {unitLabel(product.unit_type)}</span> added
+                    </div>
                   )}
                 </div>
               )}
             </div>
           )}
 
-          {/* Amount input */}
-          {!(useSacks && type === 'restock') && (
+          {/* Manual amount input (shown when NOT in bulk mode) */}
+          {!(useBulk && type === 'restock') && (
             <div>
               <label className="text-xs font-medium text-gray-500 mb-1.5 block">
                 {type === 'restock'
@@ -205,13 +317,13 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
           )}
 
           {/* Preview */}
-          {(amount || (useSacks && numAmount > 0)) && (
+          {(amount || (useBulk && bulkTotal > 0)) && (
             <div className="flex items-center justify-between text-sm px-1">
               <span className="text-gray-500">New stock</span>
               <span className={`font-semibold ${preview < 0 ? 'text-red-500' : 'text-gray-900'}`}>
-                {preview} {unitLabel(product.unit_type)}
+                {fmt(preview)} {unitLabel(product.unit_type)}
                 <span className={`ml-2 text-xs font-normal ${qty_change >= 0 ? 'text-green-600' : 'text-red-500'}`}>
-                  ({qty_change >= 0 ? '+' : ''}{qty_change.toFixed(qty_change % 1 === 0 ? 0 : 2)})
+                  ({qty_change >= 0 ? '+' : ''}{fmt(qty_change)})
                 </span>
               </span>
             </div>
@@ -225,7 +337,11 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
             <textarea
               value={note}
               onChange={e => setNote(e.target.value)}
-              placeholder={type === 'restock' ? 'e.g. New delivery from supplier' : 'e.g. Recount after spot check'}
+              placeholder={
+                type === 'restock'
+                  ? 'e.g. New delivery from supplier'
+                  : 'e.g. Recount after spot check'
+              }
               rows={2}
               className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400 resize-none"
             />

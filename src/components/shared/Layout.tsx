@@ -130,9 +130,9 @@ export default function Layout({ children }: LayoutProps) {
 
   if (isCashierOnly) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
         {/* Minimal top bar for cashier */}
-        <header className="bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+        <header className="bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 bg-green-600 rounded-lg flex items-center justify-center">
               <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -151,13 +151,13 @@ export default function Layout({ children }: LayoutProps) {
             </button>
           </div>
         </header>
-        <main>{children}</main>
+        <main className="flex-1 overflow-hidden p-4 md:p-6">{children}</main>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="h-screen bg-gray-50 flex overflow-hidden">
 
       {/* ── DESKTOP SIDEBAR ── */}
       <aside className="hidden md:flex flex-col w-56 bg-white border-r border-gray-100 fixed inset-y-0 left-0 z-20">
@@ -289,7 +289,7 @@ export default function Layout({ children }: LayoutProps) {
       </aside>
 
       {/* ── MAIN CONTENT ── */}
-      <div className="flex-1 md:ml-56 flex flex-col min-h-screen">
+      <div className="flex-1 md:ml-56 flex flex-col h-screen overflow-hidden">
 
         {/* Mobile top bar */}
         <header className="md:hidden bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
@@ -304,7 +304,7 @@ export default function Layout({ children }: LayoutProps) {
           <div className="w-5" /> {/* spacer */}
         </header>
 
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 overflow-auto p-4 md:p-6">
           {children}
         </main>
       </div>

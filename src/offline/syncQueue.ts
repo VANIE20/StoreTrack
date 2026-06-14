@@ -55,7 +55,7 @@ export async function syncPendingTransactions(): Promise<{
 
   for (const item of pending) {
     try {
-      const { data, ...checkoutData } = item.data as any
+      const { data, ..._rest } = item.data as any
       const { error } = await checkout(
         item.data,
         item.data.business_id,
