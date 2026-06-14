@@ -36,9 +36,8 @@ export function registerSW() {
 
       // Wire Background Sync tag when coming back online
       window.addEventListener('online', () => {
-        const reg = registration as ServiceWorkerRegistration & {
-          sync?: { register: (tag: string) => Promise<void> }
-        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const reg = registration as any
         if (reg.sync) {
           reg.sync.register('storetrack-sync').catch(() => {})
         }

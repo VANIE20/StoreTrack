@@ -24,18 +24,8 @@ import { formatDate } from '../utils'
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
 
-// Tell TypeScript about the Google Identity Services global
-declare const google: {
-  accounts: {
-    oauth2: {
-      initTokenClient: (config: {
-        client_id: string
-        scope: string
-        callback: (response: { access_token?: string; error?: string }) => void
-      }) => { requestAccessToken: (options?: { prompt?: string }) => void }
-    }
-  }
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const getGoogleApi = () => (window as any).google
 const SCOPES = 'https://www.googleapis.com/auth/drive.file'
 const FOLDER_NAME = 'StoreTrack Backups'
 
@@ -52,7 +42,7 @@ export interface DriveBackupResult {
 // ── GIS token helper ──────────────────────────────────────────────────────────
 
 function loadGISScript(): Promise<void> {
-  if (typeof google !== 'undefined' && google?.accounts?.oauth2) return Promise.resolve()
+  if (typeof getGoogleApi() !== 'undefined' && getGoogleApi()?.accounts?.oauth2) return Promise.resolve()
   return new Promise((resolve, reject) => {
     const existing = document.getElementById('gis-script')
     if (existing) { existing.addEventListener('load', () => resolve()); return }
@@ -76,7 +66,7 @@ function getAccessToken(): Promise<string> {
 
     await loadGISScript()
 
-    const client = google.accounts.oauth2.initTokenClient({
+    const client = getGoogleApi().accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
       scope: SCOPES,
       callback: (response: { access_token?: string; error?: string }) => {
