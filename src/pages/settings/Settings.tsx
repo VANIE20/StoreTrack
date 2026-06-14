@@ -15,7 +15,6 @@ import {
   unsubscribeFromPush,
   saveBackupSchedule,
   getBackupSchedule,
-  getPushPermission,
   isCurrentlySubscribed,
   type BackupSchedule,
 } from '../../backup/autoBackup'
@@ -54,23 +53,21 @@ export default function Settings() {
   const [backupTime, setBackupTime]     = useState('02:00')
   const [timezone]                      = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [pushSubscribed, setPushSubscribed] = useState(false)
-  const [pushPermission, setPushPermission] = useState<string>('default')
   const [savingSchedule, setSavingSchedule] = useState(false)
   const [scheduleMsg, setScheduleMsg]   = useState('')
   const [scheduleErr, setScheduleErr]   = useState('')
 
   useEffect(() => {
-    if (!bid) return
-    // Load existing schedule + push state
-    getBackupSchedule(bid).then((s) => {
+    if (!user?.profile.business_id) return
+    const business_id = user.profile.business_id
+    getBackupSchedule(business_id).then((s) => {
       if (s) {
         setSchedule(s)
         setBackupTime(s.backup_time)
       }
     })
     isCurrentlySubscribed().then(setPushSubscribed)
-    setPushPermission(getPushPermission())
-  }, [bid])
+  }, [user?.profile.business_id])
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
@@ -106,7 +103,7 @@ export default function Settings() {
   const handleSaveSchedule = async () => {
     if (!bid) return
     setSavingSchedule(true); setScheduleErr(''); setScheduleMsg('')
-    const [ok1, ok2] = await Promise.all([
+    const [ok1] = await Promise.all([
       saveBackupSchedule(bid, backupTime, timezone),
       pushSubscribed ? Promise.resolve(true) : Promise.resolve(true), // push sub handled separately
     ])
@@ -127,7 +124,6 @@ export default function Settings() {
       const ok = await subscribeToPush(bid)
       if (ok) {
         setPushSubscribed(true)
-        setPushPermission('granted')
         setScheduleMsg('Notifications enabled! Set a time and save.')
       } else {
         setScheduleErr(
