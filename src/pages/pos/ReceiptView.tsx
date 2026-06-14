@@ -2,9 +2,11 @@
 // STORETRACK - RECEIPT VIEW
 // src/pages/pos/ReceiptView.tsx
 // ============================================
+import { useState } from 'react'
 import { formatCurrency, formatDate } from '../../utils'
 import type { Transaction, CartItem } from '../../types'
 import { useAuthStore } from '../../store/authStore'
+import { generateReceiptPDF } from '../../components/receipt/pdfReceipt'
 
 interface Props {
   transaction: Transaction
@@ -15,6 +17,9 @@ interface Props {
 export default function ReceiptView({ transaction, items, onDone }: Props) {
   const { user } = useAuthStore()
   const storeName = user?.profile.business?.name ?? 'StoreTrack'
+  const storeAddress = user?.profile.business?.address
+
+  const [pdfLoading, setPdfLoading] = useState(false)
 
   const paymentLabels: Record<string, string> = {
     cash: 'Cash',
@@ -25,6 +30,19 @@ export default function ReceiptView({ transaction, items, onDone }: Props) {
   }
 
   const handlePrint = () => window.print()
+
+  const handleDownloadPDF = async () => {
+    setPdfLoading(true)
+    try {
+      // jsPDF is loaded lazily here — import() keeps it out of the initial bundle
+      await import('jspdf') // pre-warm the module
+      generateReceiptPDF(transaction, items, storeName, storeAddress)
+    } catch (err) {
+      console.error('PDF generation failed:', err)
+    } finally {
+      setPdfLoading(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
@@ -45,8 +63,8 @@ export default function ReceiptView({ transaction, items, onDone }: Props) {
         <div className="p-5 font-mono text-xs space-y-3">
           <div className="text-center">
             <p className="font-bold text-sm text-gray-900">{storeName}</p>
-            {user?.profile.business?.address && (
-              <p className="text-gray-400">{user.profile.business.address}</p>
+            {storeAddress && (
+              <p className="text-gray-400">{storeAddress}</p>
             )}
             <p className="text-gray-400 mt-1">{formatDate(transaction.created_at)}</p>
           </div>
@@ -126,16 +144,41 @@ export default function ReceiptView({ transaction, items, onDone }: Props) {
         </div>
 
         {/* Actions */}
-        <div className="px-5 pb-5 flex gap-2">
-          <button
-            onClick={handlePrint}
-            className="flex-1 border border-gray-200 text-gray-600 font-medium py-2.5 rounded-xl text-sm hover:bg-gray-50 transition-colors"
-          >
-            Print
-          </button>
+        <div className="px-5 pb-5 space-y-2">
+          {/* Top row: Print + PDF */}
+          <div className="flex gap-2">
+            <button
+              onClick={handlePrint}
+              className="flex-1 border border-gray-200 text-gray-600 font-medium py-2.5 rounded-xl text-sm hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Print
+            </button>
+            <button
+              onClick={handleDownloadPDF}
+              disabled={pdfLoading}
+              className="flex-1 border border-gray-200 text-gray-600 font-medium py-2.5 rounded-xl text-sm hover:bg-gray-50 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5"
+            >
+              {pdfLoading ? (
+                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12h4z"/>
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              )}
+              {pdfLoading ? 'Saving…' : 'Save PDF'}
+            </button>
+          </div>
+
+          {/* New sale */}
           <button
             onClick={onDone}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-xl text-sm transition-colors"
+            className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-xl text-sm transition-colors"
           >
             New sale
           </button>
