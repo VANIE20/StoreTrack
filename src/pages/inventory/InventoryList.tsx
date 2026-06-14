@@ -54,9 +54,9 @@ export default function InventoryList() {
   }
 
   const stockStatus = (p: Product) => {
-    if (p.stock_qty <= 0) return { label: 'Out of stock', color: 'text-red-500 bg-red-50' }
-    if (p.stock_qty <= p.low_stock_threshold) return { label: 'Low stock', color: 'text-orange-500 bg-orange-50' }
-    return { label: 'In stock', color: 'text-green-600 bg-green-50' }
+    if (p.stock_qty <= 0) return { label: 'Out of stock', color: 'text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-900/20' }
+    if (p.stock_qty <= p.low_stock_threshold) return { label: 'Low stock', color: 'text-orange-500 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20' }
+    return { label: 'In stock', color: 'text-accent dark:text-accent bg-accent-light dark:bg-accent-light' }
   }
 
   return (
@@ -64,39 +64,39 @@ export default function InventoryList() {
 
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Inventory</h1>
-        <p className="text-sm text-gray-500">{products.length} products · Stock value {formatCurrency(totalStockValue)}</p>
+        <h1 className="text-xl font-bold text-primary dark:text-primary">Inventory</h1>
+        <p className="text-sm text-primary0 dark:text-tertiary">{products.length} products · Stock value {formatCurrency(totalStockValue)}</p>
       </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-3 gap-2">
         <button
           onClick={() => setFilter('all')}
-          className={`text-left bg-white rounded-xl border p-3 transition-colors ${filter === 'all' ? 'border-green-300 ring-1 ring-green-100' : 'border-gray-100'}`}
+          className={`text-left bg-white dark:bg-surface-dark rounded-xl border p-3 transition-colors ${filter === 'all' ? 'border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-100 dark:ring-emerald-900/30' : 'border-default dark:border-default'}`}
         >
-          <p className="text-xs text-gray-400">Total products</p>
-          <p className="text-lg font-bold text-gray-900 mt-0.5">{products.length}</p>
+          <p className="text-xs text-tertiary dark:text-primary0">Total products</p>
+          <p className="text-lg font-bold text-primary dark:text-primary mt-0.5">{products.length}</p>
         </button>
         <button
           onClick={() => setFilter('low')}
-          className={`text-left bg-white rounded-xl border p-3 transition-colors ${filter === 'low' ? 'border-orange-300 ring-1 ring-orange-100' : 'border-gray-100'}`}
+          className={`text-left bg-white dark:bg-surface-dark rounded-xl border p-3 transition-colors ${filter === 'low' ? 'border-orange-300 dark:border-orange-700 ring-1 ring-orange-100 dark:ring-orange-900/30' : 'border-default dark:border-default'}`}
         >
-          <p className="text-xs text-gray-400">Low stock</p>
-          <p className="text-lg font-bold text-orange-500 mt-0.5">{lowStockCount}</p>
+          <p className="text-xs text-tertiary dark:text-primary0">Low stock</p>
+          <p className="text-lg font-bold text-orange-500 dark:text-orange-400 mt-0.5">{lowStockCount}</p>
         </button>
         <button
           onClick={() => setFilter('out')}
-          className={`text-left bg-white rounded-xl border p-3 transition-colors ${filter === 'out' ? 'border-red-300 ring-1 ring-red-100' : 'border-gray-100'}`}
+          className={`text-left bg-white dark:bg-surface-dark rounded-xl border p-3 transition-colors ${filter === 'out' ? 'border-red-300 dark:border-red-700 ring-1 ring-red-100 dark:ring-red-900/30' : 'border-default dark:border-default'}`}
         >
-          <p className="text-xs text-gray-400">Out of stock</p>
-          <p className="text-lg font-bold text-red-500 mt-0.5">{outOfStockCount}</p>
+          <p className="text-xs text-tertiary dark:text-primary0">Out of stock</p>
+          <p className="text-lg font-bold text-red-500 dark:text-red-400 mt-0.5">{outOfStockCount}</p>
         </button>
       </div>
 
       {/* Search + active filter */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-tertiary dark:text-primary0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
@@ -104,13 +104,13 @@ export default function InventoryList() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search products..."
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-green-400"
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-default dark:border-default bg-white dark:bg-surface-dark text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
           />
         </div>
         {filter !== 'all' && (
           <button
             onClick={() => setFilter('all')}
-            className="flex items-center gap-1.5 text-xs font-medium text-gray-500 border border-gray-200 px-3 rounded-xl hover:bg-gray-50"
+            className="flex items-center gap-1.5 text-xs font-medium text-primary0 dark:text-tertiary border border-default dark:border-default px-3 rounded-xl hover:bg-stone-50 dark:hover:bg-surface-alt/60"
           >
             {filter === 'low' ? 'Low stock' : 'Out of stock'}
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,14 +123,14 @@ export default function InventoryList() {
       {/* List */}
       {loading ? (
         <div className="flex items-center justify-center h-40">
-          <svg className="animate-spin w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin w-6 h-6 text-accent dark:text-accent" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12h4z"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4.708A8 8 0 014 12z"/>
           </svg>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <svg className="w-12 h-12 mx-auto mb-3 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center py-16 text-tertiary dark:text-primary0">
+          <svg className="w-12 h-12 mx-auto mb-3 text-stone-200 dark:text-stone-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
           </svg>
           <p className="text-sm">
@@ -140,34 +140,34 @@ export default function InventoryList() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          <div className="hidden md:block bg-white dark:bg-surface-dark rounded-xl border border-default dark:border-default overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100">
+              <thead className="bg-stone-50 dark:bg-surface-alt/60 border-b border-default dark:border-default">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Product</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs">Stock</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs">Threshold</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs">Value</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Product</th>
+                  <th className="text-right px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Stock</th>
+                  <th className="text-right px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Threshold</th>
+                  <th className="text-right px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Value</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Status</th>
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
                 {filtered.map(product => {
                   const status = stockStatus(product)
                   return (
-                    <tr key={product.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 font-medium text-gray-900">
+                    <tr key={product.id} className="hover:bg-stone-50 dark:hover:bg-surface-alt/60 transition-colors">
+                      <td className="px-4 py-3 font-medium text-primary dark:text-primary">
                         {product.name}
-                        <p className="text-xs text-gray-400 font-mono mt-0.5">{product.sku}</p>
+                        <p className="text-xs text-tertiary dark:text-primary0 font-mono mt-0.5">{product.sku}</p>
                       </td>
-                      <td className="px-4 py-3 text-right font-medium text-gray-900">
+                      <td className="px-4 py-3 text-right font-medium text-primary dark:text-primary">
                         {product.stock_qty} {unitLabel(product.unit_type)}
                       </td>
-                      <td className="px-4 py-3 text-right text-gray-400">
+                      <td className="px-4 py-3 text-right text-tertiary dark:text-primary0">
                         {product.low_stock_threshold} {unitLabel(product.unit_type)}
                       </td>
-                      <td className="px-4 py-3 text-right text-gray-500">
+                      <td className="px-4 py-3 text-right text-primary0 dark:text-tertiary">
                         {formatCurrency(product.stock_qty * product.price)}
                       </td>
                       <td className="px-4 py-3">
@@ -178,7 +178,7 @@ export default function InventoryList() {
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={() => setAdjusting(product)}
-                          className="text-xs font-medium text-green-600 hover:text-green-800 px-2 py-1 rounded-lg hover:bg-green-50 transition-colors"
+                          className="text-xs font-medium text-accent dark:text-accent hover:text-emerald-800 dark:hover:text-emerald-300 px-2 py-1 rounded-lg hover:bg-accent-light dark:hover:bg-accent-light transition-colors"
                         >
                           Adjust
                         </button>
@@ -195,24 +195,24 @@ export default function InventoryList() {
             {filtered.map(product => {
               const status = stockStatus(product)
               return (
-                <div key={product.id} className="bg-white rounded-xl border border-gray-100 p-4">
+                <div key={product.id} className="bg-white dark:bg-surface-dark rounded-xl border border-default dark:border-default p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-gray-900">{product.name}</p>
-                      <p className="text-xs text-gray-400 font-mono mt-0.5">{product.sku}</p>
+                      <p className="font-medium text-primary dark:text-primary">{product.name}</p>
+                      <p className="text-xs text-tertiary dark:text-primary0 font-mono mt-0.5">{product.sku}</p>
                     </div>
                     <span className={`text-xs font-medium px-2 py-1 rounded-full flex-shrink-0 ${status.color}`}>
                       {status.label}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-stone-50 dark:border-default">
                     <div>
-                      <p className="text-xs text-gray-400">Stock</p>
-                      <p className="font-semibold text-gray-900">{product.stock_qty} {unitLabel(product.unit_type)}</p>
+                      <p className="text-xs text-tertiary dark:text-primary0">Stock</p>
+                      <p className="font-semibold text-primary dark:text-primary">{product.stock_qty} {unitLabel(product.unit_type)}</p>
                     </div>
                     <button
                       onClick={() => setAdjusting(product)}
-                      className="text-xs font-medium text-green-600 border border-green-100 px-4 py-2 rounded-lg hover:bg-green-50"
+                      className="text-xs font-medium text-accent dark:text-accent border border-emerald-100 dark:border-emerald-800 px-4 py-2 rounded-lg hover:bg-accent-light dark:hover:bg-accent-light"
                     >
                       Adjust stock
                     </button>

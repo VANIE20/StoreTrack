@@ -1,3 +1,472 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   STORETRACK — DESIGN TOKENS
+   Palette: Cool slate neutrals · Indigo accent · Clean & flat
+   Light mode = bright slate surfaces. Dark mode = deep navy-slate,
+   same structure, same accent — a faithful inversion, not a
+   different design.
+   ============================================================ */
+
+@layer base {
+  :root {
+    /* Background layers */
+    --bg-canvas:    #F1F5F9;   /* slate-100 — page background */
+    --bg-surface:   #FFFFFF;   /* cards, sidebar, header */
+    --bg-input:     #FFFFFF;
+    --bg-sidebar:   #FFFFFF;
+    --bg-hover:     #F8FAFC;   /* slate-50 — subtle hover wash */
+
+    /* Text */
+    --text-primary:    #0F172A;  /* slate-900 */
+    --text-secondary:  #64748B;  /* slate-500 */
+    --text-tertiary:   #94A3B8;  /* slate-400 */
+    --text-input:      #0F172A;
+    --text-placeholder:#94A3B8;
+
+    /* Accent — indigo */
+    --accent:        #4F46E5;  /* indigo-600 */
+    --accent-light:  #EEF2FF;  /* indigo-50 */
+    --accent-hover:  #4338CA;  /* indigo-700 */
+    --accent-text:   #FFFFFF;
+
+    /* Status */
+    --success:       #15803D;
+    --success-light: #DCFCE7;
+    --danger:        #DC2626;
+    --danger-light:  #FEE2E2;
+    --warning:       #B45309;
+    --warning-light: #FEF3C7;
+    --info:          #2563EB;
+    --info-light:    #DBEAFE;
+
+    /* Borders */
+    --border:        #E2E8F0;  /* slate-200 */
+    --border-strong: #CBD5E1;  /* slate-300 */
+    --border-input:  #CBD5E1;
+
+    /* Sidebar (light = same as surface, just bordered) */
+    --sidebar-text:        #64748B;
+    --sidebar-text-active: #0F172A;
+    --sidebar-hover:       #F1F5F9;
+    --sidebar-active-bg:   #EEF2FF;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+    --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 2px 4px -2px rgb(15 23 42 / 0.04);
+    --shadow-lg: 0 12px 24px -8px rgb(15 23 42 / 0.10), 0 4px 8px -4px rgb(15 23 42 / 0.04);
+  }
+
+  .dark {
+    --bg-canvas:    #0B1120;   /* near-black slate */
+    --bg-surface:   #131B2C;   /* card / sidebar surface */
+    --bg-input:     #131B2C;
+    --bg-sidebar:   #131B2C;
+    --bg-hover:     #1B2436;
+
+    --text-primary:    #F1F5F9;
+    --text-secondary:  #94A3B8;
+    --text-tertiary:   #64748B;
+    --text-input:      #F1F5F9;
+    --text-placeholder:#64748B;
+
+    --accent:        #6366F1;  /* indigo-500, brighter on dark */
+    --accent-light:  rgba(99,102,241,0.16);
+    --accent-hover:  #818CF8;
+    --accent-text:   #FFFFFF;
+
+    --success:       #4ADE80;
+    --success-light: rgba(34,197,94,0.16);
+    --danger:        #F87171;
+    --danger-light:  rgba(220,38,38,0.18);
+    --warning:       #FBBF24;
+    --warning-light: rgba(217,119,6,0.16);
+    --info:          #60A5FA;
+    --info-light:    rgba(37,99,235,0.16);
+
+    --border:        #232E45;
+    --border-strong: #324059;
+    --border-input:  #2A3650;
+
+    --sidebar-text:        #94A3B8;
+    --sidebar-text-active: #F1F5F9;
+    --sidebar-hover:       #1B2436;
+    --sidebar-active-bg:   rgba(99,102,241,0.14);
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.20);
+    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.20);
+    --shadow-lg: 0 12px 24px -8px rgb(0 0 0 / 0.45), 0 4px 8px -4px rgb(0 0 0 / 0.25);
+  }
+
+  /* ── Critical: prevent browser from applying dark color-scheme to inputs ── */
+  html {
+    /* Do NOT set color-scheme here — it makes inputs go dark in Chrome */
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── Force all inputs to use our tokens — no browser-native dark styling ── */
+  input,
+  textarea,
+  select {
+    background-color: var(--bg-input) !important;
+    color: var(--text-input) !important;
+    border-color: var(--border-input);
+    -webkit-text-fill-color: var(--text-input) !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-placeholder) !important;
+    -webkit-text-fill-color: var(--text-placeholder) !important;
+    opacity: 1;
+  }
+
+  /* Autofill — Chrome overrides bg with yellow; neutralize it */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+    -webkit-text-fill-color: var(--text-input) !important;
+    caret-color: var(--text-input) !important;
+  }
+
+  /* Smooth scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+}
+
+@layer components {
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Input ── */
+  .input {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--border-input);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    background: var(--bg-input);
+    color: var(--text-input);
+    -webkit-text-fill-color: var(--text-input);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .input::placeholder {
+    color: var(--text-placeholder);
+    -webkit-text-fill-color: var(--text-placeholder);
+  }
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+  .input.error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px var(--danger-light);
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 8px;
+    border: none;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 8px;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  .btn-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 8px;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .badge-gold    { background: var(--accent-light);   color: var(--accent);   }
+  .badge-green   { background: var(--success-light);  color: var(--success);  }
+  .badge-red     { background: var(--danger-light);   color: var(--danger);   }
+  .badge-amber   { background: var(--warning-light);  color: var(--warning);  }
+  .badge-blue    { background: var(--info-light);     color: var(--info);     }
+  .badge-neutral { background: var(--bg-hover); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  /* ── Typography ── */
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  /* ── Stat card ── */
+  .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem;
+  }
+
+  /* ── Data table ── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-hover);
+  }
+  .data-table td {
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tbody tr { transition: background 0.1s; }
+  .data-table tbody tr:hover { background: var(--bg-hover); }
+
+  /* ── Sidebar nav links ── */
+  .sidebar-link,
+  .sidebar-link-active {
+    color: var(--sidebar-text);
+  }
+  .sidebar-link:hover {
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text-active);
+  }
+  .sidebar-link-active {
+    background: var(--sidebar-active-bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ── Sidebar icon buttons (theme toggle, etc.) ── */
+  .sidebar-icon-btn {
+    color: var(--sidebar-text);
+    background: transparent;
+    border: 1px solid var(--border);
+  }
+  .sidebar-icon-btn:hover {
+    color: var(--sidebar-text-active);
+    background: var(--sidebar-hover);
+    border-color: var(--border-strong);
+  }
+
+  .sidebar-close-btn {
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--sidebar-text);
+    background: transparent;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar-close-btn:hover {
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text-active);
+  }
+}
+
+/* ── Token bridge — Tailwind class aliases for CSS vars ── */
+
+.text-accent      { color: var(--accent) !important; }
+.border-accent    { border-color: var(--accent) !important; }
+.bg-accent-light  { background-color: var(--accent-light) !important; }
+
+/* Text color aliases */
+.text-primary   { color: var(--text-primary)   !important; }
+.text-secondary { color: var(--text-secondary) !important; }
+.text-tertiary  { color: var(--text-tertiary)  !important; }
+
+/* Background aliases */
+.bg-canvas       { background-color: var(--bg-canvas)   !important; }
+.bg-surface      { background-color: var(--bg-surface)  !important; }
+.bg-surface-alt  { background-color: var(--bg-hover)    !important; }
+.bg-canvas-dark  { background-color: var(--bg-canvas)   !important; }
+.bg-surface-dark { background-color: var(--bg-surface)  !important; }
+
+/* Border aliases */
+.border-default { border-color: var(--border) !important; }
+
+/* ── Base (light-mode) rule for text-primary0 — not a real Tailwind class ── */
+.text-primary0 { color: var(--text-secondary) !important; }
+
+/* ── Dark-mode bridge — handles `dark:bg-surface-dark`, `dark:bg-surface-alt`,
+   `dark:text-primary0`, `dark:border-default`, `dark:text-tertiary` etc.
+   These custom utility names aren't real Tailwind colors, so `dark:` variants
+   of them compile to no-ops. We provide the missing dark-mode styling here,
+   scoped under .dark with !important so they win over light-mode classes
+   like bg-white, bg-stone-50, border-stone-200, text-stone-400, etc.        ── */
+.dark .dark\:bg-surface-dark   { background-color: var(--bg-surface) !important; }
+.dark .dark\:bg-surface-alt    { background-color: var(--bg-hover)   !important; }
+.dark .dark\:bg-canvas-dark    { background-color: var(--bg-canvas)  !important; }
+.dark .dark\:border-default    { border-color: var(--border)         !important; }
+.dark .dark\:text-primary0     { color: var(--text-secondary)        !important; }
+.dark .dark\:text-tertiary     { color: var(--text-tertiary)         !important; }
+.dark .dark\:text-secondary    { color: var(--text-secondary)        !important; }
+.dark .dark\:text-primary      { color: var(--text-primary)          !important; }
+.dark .dark\:bg-surface        { background-color: var(--bg-surface) !important; }
+.dark .dark\:bg-canvas         { background-color: var(--bg-canvas)  !important; }
+.dark .dark\:border-accent     { border-color: var(--accent)         !important; }
+.dark .dark\:bg-accent-light   { background-color: var(--accent-light) !important; }
+.dark .dark\:text-accent       { color: var(--accent)                !important; }
+
+/* Class-list variants with opacity modifiers, e.g. dark:bg-surface-alt/60 */
+.dark [class*="dark:bg-surface-alt/"]  { background-color: var(--bg-hover)   !important; }
+.dark [class*="dark:bg-surface-dark/"] { background-color: var(--bg-surface) !important; }
+
+/* ── Compound state variants: dark:hover:/focus:/active:/disabled:bg-surface-* ──
+   Same root cause — bg-surface-alt / bg-surface-dark aren't real Tailwind
+   colors, so these compound dark+state variants compile to no-ops too.    ── */
+.dark [class*="dark:hover:bg-surface-alt"]:hover     { background-color: var(--bg-hover)   !important; }
+.dark [class*="dark:hover:bg-surface-dark"]:hover    { background-color: var(--bg-surface) !important; }
+.dark [class*="dark:focus:bg-surface-alt"]:focus     { background-color: var(--bg-hover)   !important; }
+.dark [class*="dark:focus:bg-surface-dark"]:focus    { background-color: var(--bg-surface) !important; }
+.dark [class*="dark:active:bg-surface-alt"]:active   { background-color: var(--bg-hover)   !important; }
+.dark [class*="dark:active:bg-surface-dark"]:active  { background-color: var(--bg-surface) !important; }
+.dark [class*="dark:disabled:bg-surface-alt"]:disabled  { background-color: var(--bg-hover)   !important; }
+.dark [class*="dark:disabled:bg-surface-dark"]:disabled { background-color: var(--bg-surface) !important; }
+
+/* Button aliases (for legacy classes left in components) */
+.btn-primary-bg           { background-color: var(--accent) !important; color: var(--accent-text) !important; }
+.btn-primary-hover:hover  { background-color: var(--accent-hover) !important; }
+.focus\:border-accent:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-light) !important;
+}
+
+/* ── Inline input override — catches all inputs styled with Tailwind classes ──
+   These cover the pattern: className="... px-3 py-2.5 rounded-xl border ..."
+   used in components that weren't rewritten to use .input              ── */
+input[class*="px-"],
+input[class*="py-"],
+textarea[class*="px-"],
+select[class*="px-"] {
+  background-color: var(--bg-input) !important;
+  color: var(--text-input) !important;
+  -webkit-text-fill-color: var(--text-input) !important;
+  border-color: var(--border-input) !important;
+}
+
+input[class*="px-"]::placeholder,
+textarea[class*="px-"]::placeholder {
+  color: var(--text-placeholder) !important;
+  -webkit-text-fill-color: var(--text-placeholder) !important;
+  opacity: 1 !important;
+}
+
+input[class*="px-"]:focus,
+textarea[class*="px-"]:focus,
+select[class*="px-"]:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-light) !important;
+  outline: none !important;
+}
+
+/* Select arrow color in dark mode */
+select {
+  color-scheme: light;
+}
+.dark select {
+  color-scheme: dark;
+}
+
+/* ── Additional token bridge classes ── */
+.bg-accent-light { background-color: var(--accent-light) !important; }
+.text-accent     { color: var(--accent) !important; }
+.bg-info-light   { background-color: var(--info-light) !important; }
+.text-info       { color: var(--info) !important; }
+.bg-success-light { background-color: var(--success-light) !important; }
+.text-success    { color: var(--success) !important; }
+.bg-danger-light { background-color: var(--danger-light) !important; }
+.text-danger     { color: var(--danger) !important; }
+
+/* bg-surface as a utility class (used by card backgrounds set via JS style) */
+.bg-surface { background-color: var(--bg-surface) !important; }
+
+/* ── Trend indicators (Dashboard stat-card deltas) ── */
+.trend-up   { color: var(--success) !important; }
+.trend-down { color: var(--danger)  !important; }

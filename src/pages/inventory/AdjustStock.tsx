@@ -156,15 +156,15 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-sm rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-white dark:bg-surface-dark w-full max-w-sm rounded-xl overflow-hidden shadow-xl">
 
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-default dark:border-default flex items-center justify-between">
           <div>
-            <p className="font-bold text-gray-900 text-sm">Adjust stock</p>
-            <p className="text-xs text-gray-400 mt-0.5">{product.name}</p>
+            <p className="font-bold text-primary dark:text-primary text-sm">Adjust stock</p>
+            <p className="text-xs text-tertiary dark:text-primary0 mt-0.5">{product.name}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="text-tertiary dark:text-primary0 hover:text-stone-600 dark:hover:text-tertiary">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -175,9 +175,9 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
         <div className="p-5 space-y-4">
 
           {/* Current stock */}
-          <div className="bg-gray-50 rounded-xl px-3 py-2.5 flex items-center justify-between text-sm">
-            <span className="text-gray-500">Current stock</span>
-            <span className="font-semibold text-gray-900">
+          <div className="bg-stone-50 dark:bg-surface-alt/60 rounded-xl px-3 py-2.5 flex items-center justify-between text-sm">
+            <span className="text-primary0 dark:text-tertiary">Current stock</span>
+            <span className="font-semibold text-primary dark:text-primary">
               {fmt(product.stock_qty)} {unitLabel(product.unit_type)}
             </span>
           </div>
@@ -188,8 +188,8 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
               onClick={() => { setType('restock'); setAmount(''); setError('') }}
               className={`text-sm font-medium py-2.5 rounded-xl border transition-colors ${
                 type === 'restock'
-                  ? 'bg-green-50 border-green-200 text-green-700'
-                  : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                  ? 'bg-accent-light dark:bg-accent-light border-emerald-200 dark:border-emerald-800 text-accent dark:text-accent'
+                  : 'border-default dark:border-default text-primary0 dark:text-tertiary hover:bg-stone-50 dark:hover:bg-surface-alt/60'
               }`}
             >
               Restock
@@ -198,8 +198,8 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
               onClick={() => { setType('correction'); setAmount(''); setUseBulk(false); setBulkCount(''); setError('') }}
               className={`text-sm font-medium py-2.5 rounded-xl border transition-colors ${
                 type === 'correction'
-                  ? 'bg-orange-50 border-orange-200 text-orange-700'
-                  : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                  ? 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-400'
+                  : 'border-default dark:border-default text-primary0 dark:text-tertiary hover:bg-stone-50 dark:hover:bg-surface-alt/60'
               }`}
             >
               Correction
@@ -208,10 +208,10 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
 
           {/* ── Bulk restock helper (kg, gram, liter, ml) ── */}
           {bulkConfig && type === 'restock' && (
-            <div className="bg-gray-50 rounded-xl p-3 space-y-2">
+            <div className="bg-stone-50 dark:bg-surface-alt/60 rounded-xl p-3 space-y-2">
 
               {/* Toggle */}
-              <label className="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-tertiary cursor-pointer">
                 <input
                   type="checkbox"
                   checked={useBulk}
@@ -226,7 +226,7 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
 
                   {/* Preset size quick-select */}
                   <div>
-                    <p className="text-xs text-gray-400 mb-1">Common sizes ({bulkConfig.sizeUnit})</p>
+                    <p className="text-xs text-tertiary dark:text-primary0 mb-1">Common sizes ({bulkConfig.sizeUnit})</p>
                     <div className="flex gap-1.5 flex-wrap">
                       {bulkConfig.presets.map(p => (
                         <button
@@ -234,8 +234,8 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                           onClick={() => { setBulkSize(String(p)); setError('') }}
                           className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
                             bulkSize === String(p)
-                              ? 'bg-green-600 text-white border-green-600'
-                              : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                              ? 'btn-primary-bg text-white border-emerald-600 dark:border-accent'
+                              : 'border-default dark:border-default text-primary0 dark:text-tertiary hover:bg-canvas dark:hover:bg-surface-alt'
                           }`}
                         >
                           {p} {bulkConfig.sizeUnit}
@@ -245,8 +245,8 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                         onClick={() => { setBulkSize(''); setError('') }}
                         className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
                           !bulkConfig.presets.includes(parseFloat(bulkSize))
-                            ? 'bg-green-600 text-white border-green-600'
-                            : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                            ? 'btn-primary-bg text-white border-emerald-600 dark:border-accent'
+                            : 'border-default dark:border-default text-primary0 dark:text-tertiary hover:bg-canvas dark:hover:bg-surface-alt'
                         }`}
                       >
                         Custom
@@ -257,7 +257,7 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                   {/* Count + Size inputs */}
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.inputLabel}</label>
+                      <label className="text-xs text-tertiary dark:text-primary0 mb-1 block">{bulkConfig.inputLabel}</label>
                       <input
                         type="number"
                         step="any"
@@ -265,12 +265,12 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                         value={bulkCount}
                         onChange={e => { setBulkCount(e.target.value); setError('') }}
                         placeholder="e.g. 2"
-                        className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                        className="w-full px-3 py-2 rounded-lg border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
                         autoFocus
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.sizeLabel}</label>
+                      <label className="text-xs text-tertiary dark:text-primary0 mb-1 block">{bulkConfig.sizeLabel}</label>
                       <input
                         type="number"
                         step="any"
@@ -278,16 +278,16 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                         value={bulkSize}
                         onChange={e => { setBulkSize(e.target.value); setError('') }}
                         placeholder={`e.g. ${bulkConfig.defaultSize}`}
-                        className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                        className="w-full px-3 py-2 rounded-lg border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
                       />
                     </div>
                   </div>
 
                   {/* Running total */}
                   {bulkTotal > 0 && (
-                    <div className="text-xs text-gray-500 pt-0.5">
+                    <div className="text-xs text-primary0 dark:text-tertiary pt-0.5">
                       {fmt(parseFloat(bulkCount))} × {fmt(parseFloat(bulkSize))} {bulkConfig.sizeUnit}
-                      {' '}= <span className="font-semibold text-gray-700">{fmt(bulkTotal)} {unitLabel(product.unit_type)}</span> added
+                      {' '}= <span className="font-semibold text-stone-700 dark:text-tertiary">{fmt(bulkTotal)} {unitLabel(product.unit_type)}</span> added
                     </div>
                   )}
                 </div>
@@ -298,7 +298,7 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
           {/* Manual amount input (shown when NOT in bulk mode) */}
           {!(useBulk && type === 'restock') && (
             <div>
-              <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+              <label className="text-xs font-medium text-primary0 dark:text-tertiary mb-1.5 block">
                 {type === 'restock'
                   ? `Add quantity (${unitLabel(product.unit_type)})`
                   : `New total stock (${unitLabel(product.unit_type)})`}
@@ -310,7 +310,7 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                 value={amount}
                 onChange={e => { setAmount(e.target.value); setError('') }}
                 placeholder={type === 'restock' ? 'e.g. 50' : `e.g. ${product.stock_qty}`}
-                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                className="w-full px-3 py-2.5 rounded-xl border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
                 autoFocus
               />
             </div>
@@ -319,10 +319,10 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
           {/* Preview */}
           {(amount || (useBulk && bulkTotal > 0)) && (
             <div className="flex items-center justify-between text-sm px-1">
-              <span className="text-gray-500">New stock</span>
-              <span className={`font-semibold ${preview < 0 ? 'text-red-500' : 'text-gray-900'}`}>
+              <span className="text-primary0 dark:text-tertiary">New stock</span>
+              <span className={`font-semibold ${preview < 0 ? 'text-red-500 dark:text-red-400' : 'text-primary dark:text-primary'}`}>
                 {fmt(preview)} {unitLabel(product.unit_type)}
-                <span className={`ml-2 text-xs font-normal ${qty_change >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+                <span className={`ml-2 text-xs font-normal ${qty_change >= 0 ? 'text-accent dark:text-accent' : 'text-red-500 dark:text-red-400'}`}>
                   ({qty_change >= 0 ? '+' : ''}{fmt(qty_change)})
                 </span>
               </span>
@@ -331,8 +331,8 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
 
           {/* Note */}
           <div>
-            <label className="text-xs font-medium text-gray-500 mb-1.5 block">
-              Note {type === 'correction' && <span className="text-red-400">(required)</span>}
+            <label className="text-xs font-medium text-primary0 dark:text-tertiary mb-1.5 block">
+              Note {type === 'correction' && <span className="text-red-400 dark:text-red-300">(required)</span>}
             </label>
             <textarea
               value={note}
@@ -343,24 +343,24 @@ export default function AdjustStock({ product, onClose, onDone }: Props) {
                   : 'e.g. Recount after spot check'
               }
               rows={2}
-              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400 resize-none"
+              className="w-full px-3 py-2 rounded-xl border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent resize-none"
             />
           </div>
 
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && <p className="text-xs text-red-500 dark:text-red-400">{error}</p>}
 
           {/* Actions */}
           <div className="flex gap-2 pt-1">
             <button
               onClick={onClose}
-              className="flex-1 text-sm font-medium text-gray-500 border border-gray-200 py-2.5 rounded-xl hover:bg-gray-50"
+              className="flex-1 text-sm font-medium text-primary0 dark:text-tertiary border border-default dark:border-default py-2.5 rounded-xl hover:bg-stone-50 dark:hover:bg-surface-alt/60"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={saving}
-              className="flex-1 text-sm font-medium text-white bg-green-600 py-2.5 rounded-xl hover:bg-green-700 disabled:opacity-50"
+              className="flex-1 text-sm font-medium text-white btn-primary-bg py-2.5 rounded-xl btn-primary-hover disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>

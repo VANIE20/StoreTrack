@@ -71,12 +71,12 @@ export default function ProductList() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Products</h1>
-          <p className="text-sm text-gray-500">{products.length} items</p>
+          <h1 className="text-xl font-bold text-primary dark:text-primary">Products</h1>
+          <p className="text-sm text-primary0 dark:text-tertiary">{products.length} items</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+          className="flex items-center gap-2 btn-primary-bg btn-primary-hover text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -87,7 +87,7 @@ export default function ProductList() {
 
       {/* Search */}
       <div className="relative">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-tertiary dark:text-primary0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <input
@@ -95,21 +95,21 @@ export default function ProductList() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search products..."
-          className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-green-400"
+          className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-default dark:border-default bg-white dark:bg-surface-dark text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
         />
       </div>
 
       {/* Table / Cards */}
       {loading ? (
         <div className="flex items-center justify-center h-40">
-          <svg className="animate-spin w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin w-6 h-6 text-accent dark:text-accent" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12h4z"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4.708A8 8 0 014 12z"/>
           </svg>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <svg className="w-12 h-12 mx-auto mb-3 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center py-16 text-tertiary dark:text-primary0">
+          <svg className="w-12 h-12 mx-auto mb-3 text-stone-200 dark:text-stone-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
           <p className="text-sm">{search ? `No products matching "${search}"` : 'No products yet. Add your first one!'}</p>
@@ -117,37 +117,37 @@ export default function ProductList() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          <div className="hidden md:block bg-white dark:bg-surface-dark rounded-xl border border-default dark:border-default overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100">
+              <thead className="bg-stone-50 dark:bg-surface-alt/60 border-b border-default dark:border-default">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Product</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">SKU</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Category</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs">Price</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs">Stock</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Product</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">SKU</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Category</th>
+                  <th className="text-right px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Price</th>
+                  <th className="text-right px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Stock</th>
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
                 {filtered.map(product => (
-                  <tr key={product.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-gray-900">
+                  <tr key={product.id} className="hover:bg-stone-50 dark:hover:bg-surface-alt/60 transition-colors">
+                    <td className="px-4 py-3 font-medium text-primary dark:text-primary">
                       {product.name}
-                      {product.barcode && <span className="ml-2 text-xs text-gray-400">#{product.barcode}</span>}
+                      {product.barcode && <span className="ml-2 text-xs text-tertiary dark:text-primary0">#{product.barcode}</span>}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 font-mono text-xs">{product.sku}</td>
-                    <td className="px-4 py-3 text-gray-500">
-                      {product.category?.name ?? <span className="text-gray-300">—</span>}
+                    <td className="px-4 py-3 text-primary0 dark:text-tertiary font-mono text-xs">{product.sku}</td>
+                    <td className="px-4 py-3 text-primary0 dark:text-tertiary">
+                      {product.category?.name ?? <span className="text-tertiary dark:text-stone-600">—</span>}
                     </td>
-                    <td className="px-4 py-3 text-right font-medium text-gray-900">
+                    <td className="px-4 py-3 text-right font-medium text-primary dark:text-primary">
                       {formatCurrency(product.price)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className={`font-medium ${
-                        product.stock_qty <= 0 ? 'text-red-500' :
-                        product.stock_qty <= product.low_stock_threshold ? 'text-orange-500' :
-                        'text-gray-900'
+                        product.stock_qty <= 0 ? 'text-red-500 dark:text-red-400' :
+                        product.stock_qty <= product.low_stock_threshold ? 'text-orange-500 dark:text-orange-400' :
+                        'text-primary dark:text-primary'
                       }`}>
                         {product.stock_qty} {unitLabel(product.unit_type)}
                       </span>
@@ -156,14 +156,14 @@ export default function ProductList() {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setEditProduct(product)}
-                          className="text-xs text-gray-500 hover:text-gray-900 px-2 py-1 rounded-lg hover:bg-gray-100 transition-colors"
+                          className="text-xs text-primary0 dark:text-tertiary hover:text-primary dark:hover:text-primary px-2 py-1 rounded-lg hover:bg-canvas dark:hover:bg-surface-alt transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(product.id)}
                           disabled={deleting === product.id}
-                          className="text-xs text-red-400 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+                          className="text-xs text-red-400 dark:text-red-300 hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                         >
                           {deleting === product.id ? '...' : 'Archive'}
                         </button>
@@ -178,33 +178,33 @@ export default function ProductList() {
           {/* Mobile cards */}
           <div className="md:hidden space-y-2">
             {filtered.map(product => (
-              <div key={product.id} className="bg-white rounded-xl border border-gray-100 p-4">
+              <div key={product.id} className="bg-white dark:bg-surface-dark rounded-xl border border-default dark:border-default p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-gray-900">{product.name}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{product.sku} · {product.category?.name ?? 'Uncategorized'}</p>
+                    <p className="font-medium text-primary dark:text-primary">{product.name}</p>
+                    <p className="text-xs text-tertiary dark:text-primary0 mt-0.5">{product.sku} · {product.category?.name ?? 'Uncategorized'}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="font-semibold text-gray-900">{formatCurrency(product.price)}</p>
+                    <p className="font-semibold text-primary dark:text-primary">{formatCurrency(product.price)}</p>
                     <p className={`text-xs mt-0.5 ${
-                      product.stock_qty <= 0 ? 'text-red-500' :
-                      product.stock_qty <= product.low_stock_threshold ? 'text-orange-500' :
-                      'text-gray-400'
+                      product.stock_qty <= 0 ? 'text-red-500 dark:text-red-400' :
+                      product.stock_qty <= product.low_stock_threshold ? 'text-orange-500 dark:text-orange-400' :
+                      'text-tertiary dark:text-primary0'
                     }`}>
                       {product.stock_qty} {unitLabel(product.unit_type)}
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-2 mt-3 pt-3 border-t border-gray-50">
+                <div className="flex gap-2 mt-3 pt-3 border-t border-stone-50 dark:border-default">
                   <button
                     onClick={() => setEditProduct(product)}
-                    className="flex-1 text-xs font-medium text-gray-600 border border-gray-200 py-2 rounded-lg hover:bg-gray-50"
+                    className="flex-1 text-xs font-medium text-stone-600 dark:text-tertiary border border-default dark:border-default py-2 rounded-lg hover:bg-stone-50 dark:hover:bg-surface-alt/60"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(product.id)}
-                    className="flex-1 text-xs font-medium text-red-500 border border-red-100 py-2 rounded-lg hover:bg-red-50"
+                    className="flex-1 text-xs font-medium text-red-500 dark:text-red-400 border border-red-100 dark:border-red-800 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
                   >
                     Archive
                   </button>

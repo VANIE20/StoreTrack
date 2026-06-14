@@ -28,16 +28,20 @@ function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
 
 // ── Subscribe device to Web Push ──────────────────────────────────────────────
 
-export async function subscribeToPush(business_id: string): Promise<boolean> {
+export async function subscribeToPush(
+  business_id: string,
+  user_id: string
+): Promise<{ success: boolean; error?: string }> {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    console.warn('[autoBackup] Push not supported')
-    return false
+    return { success: false, error: 'Push notifications are not supported on this device.' }
   }
 
   try {
     // 1. Request notification permission
     const permission = await Notification.requestPermission()
-    if (permission !== 'granted') return false
+    if (permission !== 'granted') {
+      return { success: false, error: 'Notification permission was not granted.' }
+    }
 
     // 2. Get SW registration
     const reg = await navigator.serviceWorker.ready
@@ -55,22 +59,40 @@ export async function subscribeToPush(business_id: string): Promise<boolean> {
     const res = await fetch('/api/push/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ business_id, subscription: sub.toJSON() }),
+      body: JSON.stringify({ business_id, user_id, subscription: sub.toJSON() }),
     })
 
-    return res.ok
+    if (!res.ok) {
+      return { success: false, error: 'Failed to save subscription on the server.' }
+    }
+    return { success: true }
   } catch (err) {
     console.error('[autoBackup] subscribeToPush error:', err)
-    return false
+    return { success: false, error: 'An unexpected error occurred while subscribing.' }
   }
 }
 
 // ── Unsubscribe ───────────────────────────────────────────────────────────────
 
-export async function unsubscribeFromPush(): Promise<void> {
-  const reg = await navigator.serviceWorker.ready
-  const sub = await reg.pushManager.getSubscription()
-  if (sub) await sub.unsubscribe()
+export async function unsubscribeFromPush(
+  user_id: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const reg = await navigator.serviceWorker.ready
+    const sub = await reg.pushManager.getSubscription()
+    if (sub) {
+      await sub.unsubscribe()
+      await fetch('/api/push/unsubscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id }),
+      })
+    }
+    return { success: true }
+  } catch (err) {
+    console.error('[autoBackup] unsubscribeFromPush error:', err)
+    return { success: false, error: 'An unexpected error occurred while unsubscribing.' }
+  }
 }
 
 // ── Save schedule to server ───────────────────────────────────────────────────
@@ -78,14 +100,23 @@ export async function unsubscribeFromPush(): Promise<void> {
 export async function saveBackupSchedule(
   business_id: string,
   backup_time: string,   // "HH:MM"
-  timezone: string
-): Promise<boolean> {
-  const res = await fetch('/api/backup/schedule', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ business_id, backup_time, timezone }),
-  })
-  return res.ok
+  timezone: string,
+  enabled: boolean
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await fetch('/api/backup/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ business_id, backup_time, timezone, enabled }),
+    })
+    if (!res.ok) {
+      return { success: false, error: 'Failed to save backup schedule.' }
+    }
+    return { success: true }
+  } catch (err) {
+    console.error('[autoBackup] saveBackupSchedule error:', err)
+    return { success: false, error: 'An unexpected error occurred while saving the schedule.' }
+  }
 }
 
 // ── Fetch current schedule ────────────────────────────────────────────────────
@@ -93,7 +124,8 @@ export async function saveBackupSchedule(
 export interface BackupSchedule {
   backup_time: string
   timezone: string
-  last_backed_up: string | null
+  enabled: boolean
+  last_backup_at: string | null
 }
 
 export async function getBackupSchedule(
@@ -105,6 +137,12 @@ export async function getBackupSchedule(
   return schedule
 }
 
+// ── Auto-backup enabled key
+const AUTO_BACKUP_KEY = 'storetrack-auto-backup-enabled'
+export function isAutoBackupEnabled(): boolean {
+  try { return localStorage.getItem(AUTO_BACKUP_KEY) !== 'false' } catch { return true }
+}
+
 // ── Listen for SW → client backup trigger ────────────────────────────────────
 // Call this once on app mount (e.g. in main.tsx or App.tsx).
 
@@ -113,6 +151,10 @@ export function listenForAutoBackup(business_id: string): () => void {
     if (event.data?.type !== 'RUN_AUTO_BACKUP') return
     if (event.data.business_id !== business_id) return
 
+    if (!isAutoBackupEnabled()) {
+      console.log("[autoBackup] Skipped — auto backup is paused.")
+      return
+    }
     const result = await syncToGoogleDrive(business_id)
 
     // Reply to the SW so it can show the right notification

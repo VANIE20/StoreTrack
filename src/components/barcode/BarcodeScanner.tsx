@@ -239,7 +239,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
       </div>
 
       {/* Camera view */}
-      <div className="relative w-full max-w-sm rounded-2xl overflow-hidden bg-black aspect-square">
+      <div className="relative w-full max-w-sm rounded-xl overflow-hidden bg-black aspect-square">
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
@@ -279,16 +279,16 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="relative w-56 h-56">
                 {/* Top-left */}
-                <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-green-400 rounded-tl-lg" />
+                <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-accent dark:border-accent rounded-tl-lg" />
                 {/* Top-right */}
-                <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-green-400 rounded-tr-lg" />
+                <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-accent dark:border-accent rounded-tr-lg" />
                 {/* Bottom-left */}
-                <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-green-400 rounded-bl-lg" />
+                <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-accent dark:border-accent rounded-bl-lg" />
                 {/* Bottom-right */}
-                <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-green-400 rounded-br-lg" />
+                <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-accent dark:border-accent rounded-br-lg" />
 
                 {/* Scan line animation */}
-                <div className="absolute inset-x-0 h-0.5 bg-green-400/80 shadow-[0_0_8px_2px_rgba(74,222,128,0.6)] animate-scan" />
+                <div className="absolute inset-x-0 h-0.5 bg-emerald-400/80 dark:bg-emerald-400/60 shadow-[0_0_8px_2px_rgba(74,222,128,0.6)] animate-scan" />
               </div>
             </div>
           </>
@@ -296,8 +296,8 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
 
         {/* Success state */}
         {!scanning && (
-          <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center">
-            <div className="bg-green-500 rounded-full p-4">
+          <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(22,163,74,0.2)' }}>
+            <div className="bg-success rounded-full p-4">
               <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
@@ -309,7 +309,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
         {error && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4">
             <div className="text-center">
-              <svg className="w-10 h-10 text-red-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-10 h-10 text-red-400 dark:text-red-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
               </svg>
               <p className="text-white text-sm">{error}</p>
@@ -329,7 +329,7 @@ export default function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps)
       {scanning && !error && (
         <button
           onClick={captureAndDecode}
-          className="mt-4 px-6 py-2.5 rounded-xl bg-green-500 hover:bg-green-600 text-white text-sm font-semibold transition-colors"
+          className="mt-4 px-6 py-2.5 rounded-xl btn-primary-bg btn-primary-hover text-white text-sm font-semibold transition-colors"
         >
           Capture & Scan
         </button>

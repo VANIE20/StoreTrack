@@ -15,6 +15,7 @@ interface CartState {
   removeTab: (tabId: string) => void
   setActiveTab: (tabId: string) => void
   renameTab: (tabId: string, name: string) => void
+  setTabCustomer: (tabId: string, customer: { id?: string; name: string }) => void
 
   // Cart actions
   addItem: (tabId: string, product: Product, qty?: number) => void
@@ -32,6 +33,7 @@ function makeTab(name?: string): Tab {
   return {
     id: crypto.randomUUID(),
     customer_name: name || 'Customer',
+    customer_id: undefined,
     items: [],
     created_at: new Date().toISOString(),
   }
@@ -68,6 +70,15 @@ export const useCartStore = create<CartState>()(
       renameTab: (tabId, name) =>
         set(s => ({
           tabs: s.tabs.map(t => t.id === tabId ? { ...t, customer_name: name } : t),
+        })),
+
+      setTabCustomer: (tabId, customer) =>
+        set(s => ({
+          tabs: s.tabs.map(t =>
+            t.id === tabId
+              ? { ...t, customer_name: customer.name || 'Customer', customer_id: customer.id }
+              : t
+          ),
         })),
 
       addItem: (tabId, product, qty = 1) => {

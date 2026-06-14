@@ -1,20 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import basicSsl from '@vitejs/plugin-basic-ssl'
 
-export default defineConfig(() => ({
+export default defineConfig({
   server: {
     host: true,
     port: 5173,
-    
   },
   plugins: [
-    basicSsl(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // ✅ Disable service worker in dev mode
       devOptions: {
         enabled: false,
       },
@@ -67,4 +63,4 @@ export default defineConfig(() => ({
       },
     }),
   ],
-}))
+})

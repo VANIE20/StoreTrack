@@ -97,6 +97,7 @@ export interface CartItem {
 export interface Tab {
   id: string
   customer_name: string
+  customer_id?: string
   items: CartItem[]
   created_at: string
 }
@@ -146,6 +147,7 @@ export interface CheckoutData {
   tab: Tab
   payment_method: PaymentMethod
   ref_number?: string
+  customer_id?: string
   customer_name?: string
   customer_phone?: string
   amount_tendered?: number

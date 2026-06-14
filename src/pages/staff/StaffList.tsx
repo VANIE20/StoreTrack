@@ -16,15 +16,15 @@ const roleLabels: Record<string, string> = {
 }
 
 const rolePill: Record<string, string> = {
-  admin:   'bg-purple-100 text-purple-700 ring-1 ring-purple-200',
-  manager: 'bg-blue-100 text-blue-700 ring-1 ring-blue-200',
-  cashier: 'bg-gray-100 text-gray-600 ring-1 ring-gray-200',
+  admin:   'badge badge-gold',
+  manager: 'badge badge-blue',
+  cashier: 'bg-canvas dark:bg-surface-alt text-secondary dark:text-tertiary ring-1 ring-stone-200 dark:ring-stone-700',
 }
 
 const avatarBg: Record<string, string> = {
-  admin:   'bg-purple-100 text-purple-600',
-  manager: 'bg-blue-100 text-blue-600',
-  cashier: 'bg-green-100 text-green-700',
+  admin:   'bg-accent-light text-accent',
+  manager: 'bg-info-light text-info',
+  cashier: 'bg-emerald-100 dark:bg-accent-light text-accent dark:text-accent',
 }
 
 function initials(name: string) {
@@ -77,14 +77,14 @@ export default function StaffList() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Staff</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-xl font-bold text-primary dark:text-primary">Staff</h1>
+          <p className="text-sm text-primary0 dark:text-tertiary">
             {activeCount} active{inactiveCount > 0 && `, ${inactiveCount} disabled`}
           </p>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm"
+          className="flex items-center gap-2 btn-primary-bg btn-primary-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -96,41 +96,41 @@ export default function StaffList() {
       {/* ── Loading ── */}
       {loading ? (
         <div className="flex items-center justify-center h-48">
-          <svg className="animate-spin w-6 h-6 text-green-500" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin w-6 h-6 text-accent dark:text-accent" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12h4z"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4.708A8 8 0 014 12z"/>
           </svg>
         </div>
 
       ) : staff.length === 0 ? (
         /* ── Empty state ── */
-        <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
-          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
-            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center py-16  dark:bg-surface-dark rounded-xl border border-default dark:border-default">
+          <div className="w-12 h-12 rounded-full bg-canvas dark:bg-surface-alt flex items-center justify-center mx-auto mb-3">
+            <svg className="w-6 h-6 text-tertiary dark:text-primary0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
-          <p className="text-sm font-medium text-gray-700">No staff yet</p>
-          <p className="text-xs text-gray-400 mt-1">Add your first team member to get started.</p>
+          <p className="text-sm font-medium text-secondary dark:text-tertiary">No staff yet</p>
+          <p className="text-xs text-tertiary dark:text-primary0 mt-1">Add your first team member to get started.</p>
         </div>
 
       ) : (
         <>
           {/* ── Desktop table ── */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+          <div className="hidden md:block  dark:bg-surface-dark rounded-xl border border-default dark:border-default overflow-hidden shadow-sm">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100">
+              <thead className="bg-stone-50 dark:bg-surface-alt/60 border-b border-default dark:border-default">
                 <tr>
-                  <th className="text-left px-5 py-3 font-medium text-gray-400 text-xs uppercase tracking-wide">Member</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-400 text-xs uppercase tracking-wide">Role</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-400 text-xs uppercase tracking-wide">Status</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-400 text-xs uppercase tracking-wide">Joined</th>
+                  <th className="text-left px-5 py-3 font-medium text-tertiary dark:text-primary0 text-xs uppercase tracking-wide">Member</th>
+                  <th className="text-left px-4 py-3 font-medium text-tertiary dark:text-primary0 text-xs uppercase tracking-wide">Role</th>
+                  <th className="text-left px-4 py-3 font-medium text-tertiary dark:text-primary0 text-xs uppercase tracking-wide">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-tertiary dark:text-primary0 text-xs uppercase tracking-wide">Joined</th>
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
                 {staff.map(member => (
-                  <tr key={member.id} className={`transition-colors ${member.is_active ? 'hover:bg-gray-50' : 'bg-gray-50/60 opacity-70'}`}>
+                  <tr key={member.id} className={`transition-colors ${member.is_active ? 'hover:bg-stone-50 dark:hover:bg-surface-alt/60' : 'bg-stone-50/60 dark:bg-surface-alt/60 opacity-70'}`}>
 
                     {/* Avatar + name */}
                     <td className="px-5 py-3.5">
@@ -139,11 +139,11 @@ export default function StaffList() {
                           {initials(member.full_name)}
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-900 leading-snug">
+                          <p className="font-semibold text-primary dark:text-primary leading-snug">
                             {member.full_name}
                           </p>
                           {member.id === user?.id && (
-                            <p className="text-xs text-gray-400">You</p>
+                            <p className="text-xs text-tertiary dark:text-primary0">You</p>
                           )}
                         </div>
                       </div>
@@ -157,19 +157,19 @@ export default function StaffList() {
 
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex items-center gap-1.5 text-xs font-medium`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${member.is_active ? 'bg-green-500' : 'bg-gray-300'}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full ${member.is_active ? 'bg-accent-light0' : 'bg-stone-300 '}`} />
                         {member.is_active ? 'Active' : 'Disabled'}
                       </span>
                     </td>
 
-                    <td className="px-4 py-3.5 text-gray-400 text-xs whitespace-nowrap">{formatDate(member.created_at)}</td>
+                    <td className="px-4 py-3.5 text-tertiary dark:text-primary0 text-xs whitespace-nowrap">{formatDate(member.created_at)}</td>
 
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-1">
                         {member.role !== 'admin' && (
                           <button
                             onClick={() => setEditStaff(member)}
-                            className="text-xs text-gray-500 hover:text-gray-900 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors font-medium"
+                            className="text-xs text-primary0 dark:text-tertiary hover:text-primary dark:hover:text-primary px-3 py-1.5 rounded-lg hover:bg-canvas dark:hover:bg-surface-alt transition-colors font-medium"
                           >
                             Edit
                           </button>
@@ -180,8 +180,8 @@ export default function StaffList() {
                             disabled={toggling === member.id}
                             className={`text-xs px-3 py-1.5 rounded-lg transition-colors font-medium disabled:opacity-40 ${
                               member.is_active
-                                ? 'text-red-400 hover:text-red-600 hover:bg-red-50'
-                                : 'text-green-600 hover:text-green-700 hover:bg-green-50'
+                                ? 'text-red-400 dark:text-red-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
+                                : 'text-accent dark:text-accent hover:text-accent dark:hover:text-accent hover:bg-accent-light dark:hover:bg-accent-light'
                             }`}
                           >
                             {toggling === member.id ? '…' : member.is_active ? 'Disable' : 'Enable'}
@@ -200,7 +200,7 @@ export default function StaffList() {
             {staff.map(member => (
               <div
                 key={member.id}
-                className={`bg-white rounded-2xl border border-gray-100 p-4 shadow-sm transition-opacity ${!member.is_active ? 'opacity-60' : ''}`}
+                className={` dark:bg-surface-dark rounded-xl border border-default dark:border-default p-4 shadow-sm transition-opacity ${!member.is_active ? 'opacity-60' : ''}`}
               >
                 <div className="flex items-center gap-3">
 
@@ -212,14 +212,14 @@ export default function StaffList() {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-semibold text-gray-900 text-sm leading-snug">
+                      <p className="font-semibold text-primary dark:text-primary text-sm leading-snug">
                         {member.full_name}
                       </p>
                       {member.id === user?.id && (
-                        <span className="text-xs text-gray-400">(you)</span>
+                        <span className="text-xs text-tertiary dark:text-primary0">(you)</span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400 mt-0.5">Since {formatDate(member.created_at)}</p>
+                    <p className="text-xs text-tertiary dark:text-primary0 mt-0.5">Since {formatDate(member.created_at)}</p>
                   </div>
 
                   {/* Badges */}
@@ -228,8 +228,8 @@ export default function StaffList() {
                       {roleLabels[member.role]}
                     </span>
                     <span className={`inline-flex items-center gap-1 text-xs font-medium`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${member.is_active ? 'bg-green-500' : 'bg-gray-300'}`} />
-                      <span className={member.is_active ? 'text-green-600' : 'text-gray-400'}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${member.is_active ? 'bg-accent-light0' : 'bg-stone-300 '}`} />
+                      <span className={member.is_active ? 'text-accent dark:text-accent' : 'text-tertiary dark:text-primary0'}>
                         {member.is_active ? 'Active' : 'Disabled'}
                       </span>
                     </span>
@@ -237,10 +237,10 @@ export default function StaffList() {
                 </div>
 
                 {member.role !== 'admin' && (
-                  <div className="flex gap-2 mt-3.5 pt-3.5 border-t border-gray-100">
+                  <div className="flex gap-2 mt-3.5 pt-3.5 border-t border-default dark:border-default">
                     <button
                       onClick={() => setEditStaff(member)}
-                      className="flex-1 text-xs font-semibold text-gray-600 border border-gray-200 py-2 rounded-xl hover:bg-gray-50 transition-colors"
+                      className="flex-1 text-xs font-semibold text-secondary dark:text-tertiary border border-default dark:border-default py-2 rounded-xl hover:bg-stone-50 dark:hover:bg-surface-alt/60 transition-colors"
                     >
                       Edit
                     </button>
@@ -250,8 +250,8 @@ export default function StaffList() {
                         disabled={toggling === member.id}
                         className={`flex-1 text-xs font-semibold py-2 rounded-xl border transition-colors disabled:opacity-40 ${
                           member.is_active
-                            ? 'text-red-500 border-red-100 hover:bg-red-50'
-                            : 'text-green-600 border-green-100 hover:bg-green-50'
+                            ? 'text-red-500 dark:text-red-400 border-red-100 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20'
+                            : 'text-accent dark:text-accent border-emerald-100 dark:border-emerald-800 hover:bg-accent-light dark:hover:bg-accent-light'
                         }`}
                       >
                         {toggling === member.id ? '…' : member.is_active ? 'Disable' : 'Enable'}

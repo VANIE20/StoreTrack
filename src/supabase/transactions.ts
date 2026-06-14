@@ -3,6 +3,7 @@
 // src/supabase/transactions.ts
 // ============================================
 import { supabase } from './client'
+import { getCustomerTransactions } from './customers'
 import type { Transaction, CheckoutData, DashboardStats, DailySales, TopProduct } from '../types'
 
 // ── GENERATE RECEIPT ID ──
@@ -32,6 +33,7 @@ export async function checkout(
       receipt_id,
       business_id,
       cashier_id,
+      customer_id: data.customer_id || null,
       customer_name: data.customer_name || null,
       customer_phone: data.customer_phone || null,
       payment_method: data.payment_method,
@@ -88,6 +90,48 @@ export async function checkout(
         performed_by: cashier_id,
         transaction_id: txn.id,
       })
+    }
+  }
+
+  // ── Update / link customer ──
+  if (data.customer_id) {
+    // Existing customer selected — bump visit count + total spent
+    const { data: cust } = await supabase
+      .from('customers')
+      .select('visit_count, total_spent')
+      .eq('id', data.customer_id)
+      .single()
+
+    if (cust) {
+      await supabase
+        .from('customers')
+        .update({
+          visit_count: (cust.visit_count ?? 0) + 1,
+          total_spent: (cust.total_spent ?? 0) + total,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', data.customer_id)
+    }
+  } else if (data.customer_name) {
+    // Free-text name (not linked to an existing customer) — auto-add after 3 purchases
+    const pastTxns = await getCustomerTransactions(data.customer_name, business_id)
+    if (pastTxns.length + 1 >= 3) {
+      const { data: existing } = await supabase
+        .from('customers')
+        .select('id')
+        .eq('business_id', business_id)
+        .ilike('name', data.customer_name)
+        .maybeSingle()
+
+      if (!existing) {
+        await supabase.from('customers').insert({
+          business_id,
+          name: data.customer_name,
+          phone: data.customer_phone || null,
+          visit_count: pastTxns.length + 1,
+          total_spent: total,
+        })
+      }
     }
   }
 

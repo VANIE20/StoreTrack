@@ -18,11 +18,11 @@ const paymentLabels: Record<string, string> = {
 }
 
 const paymentColors: Record<string, string> = {
-  cash: 'bg-green-50 text-green-700',
-  gcash: 'bg-blue-50 text-blue-700',
-  maya: 'bg-purple-50 text-purple-700',
-  bank_transfer: 'bg-gray-100 text-gray-700',
-  credit: 'bg-orange-50 text-orange-700',
+  cash: 'bg-accent-light dark:bg-accent-light text-accent dark:text-accent',
+  gcash: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400',
+  maya: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400',
+  bank_transfer: 'bg-canvas dark:bg-surface-alt text-stone-700 dark:text-tertiary',
+  credit: 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400',
 }
 
 export default function TransactionHistory() {
@@ -73,8 +73,8 @@ export default function TransactionHistory() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Sales History</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-xl font-bold text-primary dark:text-primary">Sales History</h1>
+          <p className="text-sm text-primary0 dark:text-tertiary">
             {transactions.length} transactions · Today: {formatCurrency(totalToday)}
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function TransactionHistory() {
 
       {/* Search */}
       <div className="relative">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-tertiary dark:text-primary0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <input
@@ -90,20 +90,20 @@ export default function TransactionHistory() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search by receipt, customer, or cashier..."
-          className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-green-400"
+          className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-default dark:border-default bg-white dark:bg-surface-dark text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
         />
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center h-40">
-          <svg className="animate-spin w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin w-6 h-6 text-accent dark:text-accent" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12h4z"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4.708A8 8 0 014 12z"/>
           </svg>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">
-          <svg className="w-12 h-12 mx-auto mb-3 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center py-16 text-tertiary dark:text-primary0">
+          <svg className="w-12 h-12 mx-auto mb-3 text-stone-200 dark:text-stone-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
           <p className="text-sm">{search ? `No transactions matching "${search}"` : 'No transactions yet'}</p>
@@ -111,46 +111,46 @@ export default function TransactionHistory() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          <div className="hidden md:block bg-white dark:bg-surface-dark rounded-xl border border-default dark:border-default overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100">
+              <thead className="bg-stone-50 dark:bg-surface-alt/60 border-b border-default dark:border-default">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Receipt</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Date</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Cashier</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs">Payment</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs">Total</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Receipt</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Date</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Cashier</th>
+                  <th className="text-left px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Payment</th>
+                  <th className="text-right px-4 py-3 font-medium text-primary0 dark:text-tertiary text-xs">Total</th>
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
                 {filtered.map(txn => (
                   <tr
                     key={txn.id}
                     onClick={() => handleSelect(txn)}
-                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    className="hover:bg-stone-50 dark:hover:bg-surface-alt/60 transition-colors cursor-pointer"
                   >
-                    <td className="px-4 py-3 font-mono text-xs text-gray-900">
+                    <td className="px-4 py-3 font-mono text-xs text-primary dark:text-primary">
                       {txn.receipt_id}
-                      {txn.customer_name && <p className="text-gray-400 mt-0.5 font-sans">{txn.customer_name}</p>}
+                      {txn.customer_name && <p className="text-tertiary dark:text-primary0 mt-0.5 font-sans">{txn.customer_name}</p>}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">{formatDate(txn.created_at)}</td>
-                    <td className="px-4 py-3 text-gray-500">{txn.cashier?.full_name ?? '—'}</td>
+                    <td className="px-4 py-3 text-primary0 dark:text-tertiary text-xs">{formatDate(txn.created_at)}</td>
+                    <td className="px-4 py-3 text-primary0 dark:text-tertiary">{txn.cashier?.full_name ?? '—'}</td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${paymentColors[txn.payment_method] ?? 'bg-gray-100 text-gray-700'}`}>
+                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${paymentColors[txn.payment_method] ?? 'bg-canvas dark:bg-surface-alt text-stone-700 dark:text-tertiary'}`}>
                         {paymentLabels[txn.payment_method] ?? txn.payment_method}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-medium text-gray-900">
+                    <td className="px-4 py-3 text-right font-medium text-primary dark:text-primary">
                       {txn.status === 'voided' ? (
-                        <span className="text-red-400 line-through">{formatCurrency(txn.total_amount)}</span>
+                        <span className="text-red-400 dark:text-red-300 line-through">{formatCurrency(txn.total_amount)}</span>
                       ) : (
                         formatCurrency(txn.total_amount)
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
                       {txn.status === 'voided' && (
-                        <span className="text-xs font-medium text-red-400">Voided</span>
+                        <span className="text-xs font-medium text-red-400 dark:text-red-300">Voided</span>
                       )}
                     </td>
                   </tr>
@@ -165,19 +165,19 @@ export default function TransactionHistory() {
               <div
                 key={txn.id}
                 onClick={() => handleSelect(txn)}
-                className="bg-white rounded-xl border border-gray-100 p-4 cursor-pointer active:bg-gray-50"
+                className="bg-white dark:bg-surface-dark rounded-xl border border-default dark:border-default p-4 cursor-pointer active:bg-stone-50 dark:active:bg-surface-alt/60"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-xs text-gray-900">{txn.receipt_id}</p>
-                    {txn.customer_name && <p className="text-xs text-gray-400 mt-0.5">{txn.customer_name}</p>}
-                    <p className="text-xs text-gray-400 mt-0.5">{formatDate(txn.created_at)}</p>
+                    <p className="font-mono text-xs text-primary dark:text-primary">{txn.receipt_id}</p>
+                    {txn.customer_name && <p className="text-xs text-tertiary dark:text-primary0 mt-0.5">{txn.customer_name}</p>}
+                    <p className="text-xs text-tertiary dark:text-primary0 mt-0.5">{formatDate(txn.created_at)}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className={`font-semibold ${txn.status === 'voided' ? 'text-red-400 line-through' : 'text-gray-900'}`}>
+                    <p className={`font-semibold ${txn.status === 'voided' ? 'text-red-400 dark:text-red-300 line-through' : 'text-primary dark:text-primary'}`}>
                       {formatCurrency(txn.total_amount)}
                     </p>
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full mt-1 inline-block ${paymentColors[txn.payment_method] ?? 'bg-gray-100 text-gray-700'}`}>
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full mt-1 inline-block ${paymentColors[txn.payment_method] ?? 'bg-canvas dark:bg-surface-alt text-stone-700 dark:text-tertiary'}`}>
                       {paymentLabels[txn.payment_method] ?? txn.payment_method}
                     </span>
                   </div>
@@ -194,7 +194,7 @@ export default function TransactionHistory() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
             <svg className="animate-spin w-6 h-6 text-white" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12h4z"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4.708A8 8 0 014 12z"/>
             </svg>
           </div>
         ) : selected && (

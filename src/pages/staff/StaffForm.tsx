@@ -18,15 +18,15 @@ const ROLES: { value: Role; label: string; desc: string; color: string; active: 
     value: 'manager',
     label: 'Manager',
     desc: 'Manage products, view reports, and process sales.',
-    color: 'text-blue-600',
-    active: 'bg-blue-50 border-blue-300 ring-1 ring-blue-200',
+    color: 'text-blue-600 dark:text-blue-400',
+    active: 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-700 ring-1 ring-blue-200 dark:ring-blue-800',
   },
   {
     value: 'cashier',
     label: 'Cashier',
     desc: 'POS access only — process sales at the counter.',
-    color: 'text-green-700',
-    active: 'bg-green-50 border-green-300 ring-1 ring-green-200',
+    color: 'text-accent dark:text-accent',
+    active: 'bg-accent-light dark:bg-accent-light border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-200 dark:ring-emerald-800',
   },
 ]
 
@@ -92,25 +92,25 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white w-full sm:max-w-sm sm:rounded-2xl rounded-t-2xl overflow-hidden shadow-2xl">
+      <div className="bg-white dark:bg-surface-dark w-full sm:max-w-sm sm:rounded-xl rounded-t-2xl overflow-hidden shadow-2xl">
 
         {/* ── Header ── */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-default dark:border-default flex items-center justify-between">
           <div className="flex items-center gap-3">
             {/* Live avatar preview */}
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-              role === 'manager' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-700'
+              role === 'manager' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : 'bg-emerald-100 dark:bg-accent-light text-accent dark:text-accent'
             }`}>
               {initials(fullName || (isEdit ? staff!.full_name : ''))}
             </div>
             <div>
-              <p className="font-bold text-gray-900 text-sm leading-tight">
+              <p className="font-bold text-primary dark:text-primary text-sm leading-tight">
                 {isEdit ? 'Edit staff member' : 'Add staff member'}
               </p>
-              {isEdit && <p className="text-xs text-gray-400">{staff!.full_name}</p>}
+              {isEdit && <p className="text-xs text-tertiary dark:text-primary0">{staff!.full_name}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+          <button onClick={onClose} className="text-tertiary dark:text-primary0 hover:text-stone-600 dark:hover:text-tertiary transition-colors">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -122,13 +122,13 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
 
           {/* Full name */}
           <div>
-            <label className="text-xs font-semibold text-gray-500 mb-1.5 block uppercase tracking-wide">Full name</label>
+            <label className="text-xs font-semibold text-primary0 dark:text-tertiary mb-1.5 block uppercase tracking-wide">Full name</label>
             <input
               type="text"
               value={fullName}
               onChange={e => setFullName(e.target.value)}
               placeholder="e.g. Juan dela Cruz"
-              className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-all"
+              className="w-full px-3 py-2.5 rounded-xl border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 transition-all"
               autoFocus
             />
           </div>
@@ -137,29 +137,29 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
           {!isEdit && (
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block uppercase tracking-wide">Email</label>
+                <label className="text-xs font-semibold text-primary0 dark:text-tertiary mb-1.5 block uppercase tracking-wide">Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="staff@example.com"
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-all"
+                  className="w-full px-3 py-2.5 rounded-xl border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 transition-all"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500 mb-1.5 block uppercase tracking-wide">Password</label>
+                <label className="text-xs font-semibold text-primary0 dark:text-tertiary mb-1.5 block uppercase tracking-wide">Password</label>
                 <div className="relative">
                   <input
                     type={showPass ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Min. 8 characters"
-                    className="w-full px-3 py-2.5 pr-10 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-all"
+                    className="w-full px-3 py-2.5 pr-10 rounded-xl border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/30 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPass(v => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-tertiary dark:text-primary0 hover:text-stone-600 dark:hover:text-tertiary"
                   >
                     {showPass ? (
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,12 +175,12 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
                 </div>
                 {/* Password strength bar */}
                 {password.length > 0 && (
-                  <div className="mt-1.5 h-1 rounded-full bg-gray-100 overflow-hidden">
+                  <div className="mt-1.5 h-1 rounded-full bg-canvas dark:bg-surface-alt overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        password.length < 8 ? 'bg-red-400 w-1/4' :
-                        password.length < 12 ? 'bg-yellow-400 w-2/4' :
-                        'bg-green-500 w-full'
+                        password.length < 8 ? 'bg-red-400 dark:bg-red-500 w-1/4' :
+                        password.length < 12 ? 'bg-yellow-400 dark:bg-yellow-500 w-2/4' :
+                        'bg-green-400 dark:bg-green-500 w-full'
                       }`}
                     />
                   </div>
@@ -191,7 +191,7 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
 
           {/* Role selector */}
           <div>
-            <label className="text-xs font-semibold text-gray-500 mb-2 block uppercase tracking-wide">Role</label>
+            <label className="text-xs font-semibold text-primary0 dark:text-tertiary mb-2 block uppercase tracking-wide">Role</label>
             <div className="grid grid-cols-2 gap-2">
               {ROLES.map(r => (
                 <button
@@ -201,10 +201,10 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
                   className={`text-left px-3 py-2.5 rounded-xl border-2 transition-all ${
                     role === r.value
                       ? r.active
-                      : 'border-gray-100 hover:border-gray-200 bg-gray-50'
+                      : 'border-default dark:border-default hover:border-default dark:hover:border-default bg-stone-50 dark:bg-surface-alt/60'
                   }`}
                 >
-                  <p className={`text-sm font-semibold ${role === r.value ? r.color : 'text-gray-600'}`}>
+                  <p className={`text-sm font-semibold ${role === r.value ? r.color : 'text-stone-600 dark:text-tertiary'}`}>
                     {r.label}
                   </p>
                 </button>
@@ -217,7 +217,7 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
           </div>
 
           {error && (
-            <div className="bg-red-50 text-red-600 text-xs rounded-xl px-3 py-2.5 flex items-start gap-2">
+            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs rounded-xl px-3 py-2.5 flex items-start gap-2">
               <svg className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
@@ -229,14 +229,14 @@ export default function StaffForm({ staff, business_id, onClose, onDone }: Props
           <div className="flex gap-2 pt-1">
             <button
               onClick={onClose}
-              className="flex-1 text-sm font-semibold text-gray-500 border border-gray-200 py-2.5 rounded-xl hover:bg-gray-50 transition-colors"
+              className="flex-1 text-sm font-semibold text-primary0 dark:text-tertiary border border-default dark:border-default py-2.5 rounded-xl hover:bg-stone-50 dark:hover:bg-surface-alt/60 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={saving}
-              className="flex-1 text-sm font-semibold text-white bg-green-600 py-2.5 rounded-xl hover:bg-green-700 disabled:opacity-50 transition-colors"
+              className="flex-1 text-sm font-semibold text-white btn-primary-bg py-2.5 rounded-xl btn-primary-hover disabled:opacity-50 transition-colors"
             >
               {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Create account'}
             </button>

@@ -199,21 +199,21 @@ export default function ProductForm({ product, onDone }: Props) {
 
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => onDone()} className="text-gray-400 hover:text-gray-700">
+        <button onClick={() => onDone()} className="text-tertiary dark:text-primary0 hover:text-stone-700 dark:hover:text-tertiary">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
         </button>
         <div>
-          <h1 className="text-xl font-bold text-gray-900">{isEdit ? 'Edit product' : 'Add product'}</h1>
-          <p className="text-sm text-gray-500">{isEdit ? product.name : 'Create a new product'}</p>
+          <h1 className="text-xl font-bold text-primary dark:text-primary">{isEdit ? 'Edit product' : 'Add product'}</h1>
+          <p className="text-sm text-primary0 dark:text-tertiary">{isEdit ? product.name : 'Create a new product'}</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-4">
 
         {serverError && (
-          <div className="bg-red-50 text-red-600 text-sm rounded-xl px-4 py-3">{serverError}</div>
+          <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm rounded-xl px-4 py-3">{serverError}</div>
         )}
 
         {/* Name */}
@@ -237,7 +237,7 @@ export default function ProductForm({ product, onDone }: Props) {
               <button
                 type="button"
                 onClick={() => setShowBarcodeScanner(true)}
-                className="flex-shrink-0 w-10 h-10 rounded-xl border border-gray-200 bg-gray-50 hover:bg-green-50 hover:border-green-300 flex items-center justify-center text-gray-500 hover:text-green-600 transition-colors"
+                className="flex-shrink-0 w-10 h-10 rounded-xl border border-default dark:border-default bg-stone-50 dark:bg-surface-alt/60 hover:bg-accent-light dark:hover:bg-accent-light hover:border-emerald-300 dark:hover:border-emerald-700 flex items-center justify-center text-primary0 dark:text-tertiary hover:text-accent dark:hover:text-accent transition-colors"
                 title="Scan barcode"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -273,14 +273,14 @@ export default function ProductForm({ product, onDone }: Props) {
               value={newCategory}
               onChange={e => setNewCategory(e.target.value)}
               placeholder="New category name"
-              className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+              className="flex-1 px-3 py-2 rounded-xl border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
               onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
             />
             <button
               type="button"
               onClick={handleAddCategory}
               disabled={addingCategory}
-              className="px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50"
+              className="px-3 py-2 border border-default dark:border-default rounded-xl text-sm text-stone-600 dark:text-tertiary hover:bg-stone-50 dark:hover:bg-surface-alt/60"
             >
               Add
             </button>
@@ -299,7 +299,7 @@ export default function ProductForm({ product, onDone }: Props) {
         {/* Price */}
         <Field label="Price (₱) *" error={errors.price?.message}>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₱</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary dark:text-primary0 text-sm">₱</span>
             <input
               {...register('price')}
               type="number"
@@ -321,7 +321,7 @@ export default function ProductForm({ product, onDone }: Props) {
               min="0"
               placeholder="0"
               disabled={useBulk && !!bulkConfig}
-              className={`${inputClass(!!errors.stock_qty)} ${useBulk && bulkConfig ? 'bg-gray-50 text-gray-400' : ''}`}
+              className={`${inputClass(!!errors.stock_qty)} ${useBulk && bulkConfig ? 'bg-stone-50 dark:bg-surface-alt/60 text-tertiary dark:text-primary0' : ''}`}
             />
           </Field>
 
@@ -338,8 +338,8 @@ export default function ProductForm({ product, onDone }: Props) {
 
         {/* Bulk entry panel — only for weight/volume units */}
         {bulkConfig && (
-          <div className="bg-gray-50 rounded-xl p-3 space-y-2">
-            <label className="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+          <div className="bg-stone-50 dark:bg-surface-alt/60 rounded-xl p-3 space-y-2">
+            <label className="flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-tertiary cursor-pointer">
               <input
                 type="checkbox"
                 checked={useBulk}
@@ -356,7 +356,7 @@ export default function ProductForm({ product, onDone }: Props) {
               <div className="space-y-2 pt-1">
                 {/* Preset sizes */}
                 <div>
-                  <p className="text-xs text-gray-400 mb-1">Common sizes ({bulkConfig.sizeUnit})</p>
+                  <p className="text-xs text-tertiary dark:text-primary0 mb-1">Common sizes ({bulkConfig.sizeUnit})</p>
                   <div className="flex gap-1.5 flex-wrap">
                     {bulkConfig.presets.map(p => (
                       <button
@@ -365,8 +365,8 @@ export default function ProductForm({ product, onDone }: Props) {
                         onClick={() => setBulkSize(String(p))}
                         className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
                           bulkSize === String(p)
-                            ? 'bg-green-600 text-white border-green-600'
-                            : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                            ? 'btn-primary-bg text-white border-emerald-600 dark:border-accent'
+                            : 'border-default dark:border-default text-primary0 dark:text-tertiary hover:bg-canvas dark:hover:bg-surface-alt'
                         }`}
                       >
                         {p} {bulkConfig.sizeUnit}
@@ -377,8 +377,8 @@ export default function ProductForm({ product, onDone }: Props) {
                       onClick={() => setBulkSize('')}
                       className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
                         bulkSize !== '' && !bulkConfig.presets.includes(parseFloat(bulkSize))
-                          ? 'bg-green-600 text-white border-green-600'
-                          : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                          ? 'btn-primary-bg text-white border-emerald-600 dark:border-accent'
+                          : 'border-default dark:border-default text-primary0 dark:text-tertiary hover:bg-canvas dark:hover:bg-surface-alt'
                       }`}
                     >
                       Custom
@@ -389,7 +389,7 @@ export default function ProductForm({ product, onDone }: Props) {
                 {/* Count + size inputs */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.inputLabel}</label>
+                    <label className="text-xs text-tertiary dark:text-primary0 mb-1 block">{bulkConfig.inputLabel}</label>
                     <input
                       type="number"
                       step="any"
@@ -397,11 +397,11 @@ export default function ProductForm({ product, onDone }: Props) {
                       value={bulkCount}
                       onChange={e => setBulkCount(e.target.value)}
                       placeholder="e.g. 2"
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                      className="w-full px-3 py-2 rounded-lg border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400 mb-1 block">{bulkConfig.sizeLabel}</label>
+                    <label className="text-xs text-tertiary dark:text-primary0 mb-1 block">{bulkConfig.sizeLabel}</label>
                     <input
                       type="number"
                       step="any"
@@ -409,16 +409,16 @@ export default function ProductForm({ product, onDone }: Props) {
                       value={bulkSize}
                       onChange={e => setBulkSize(e.target.value)}
                       placeholder={bulkConfig.defaultSize}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+                      className="w-full px-3 py-2 rounded-lg border border-default dark:border-default text-sm focus:outline-none focus:border-accent dark:focus:border-accent"
                     />
                   </div>
                 </div>
 
                 {/* Running total */}
                 {bulkTotal > 0 && (
-                  <div className="text-xs text-gray-500 pt-0.5">
+                  <div className="text-xs text-primary0 dark:text-tertiary pt-0.5">
                     {fmt(parseFloat(bulkCount))} × {fmt(parseFloat(bulkSize))} {bulkConfig.sizeUnit}
-                    {' '}= <span className="font-semibold text-gray-700">{fmt(bulkTotal)} {watchedUnit}</span> opening stock
+                    {' '}= <span className="font-semibold text-stone-700 dark:text-tertiary">{fmt(bulkTotal)} {watchedUnit}</span> opening stock
                   </div>
                 )}
               </div>
@@ -431,14 +431,14 @@ export default function ProductForm({ product, onDone }: Props) {
           <button
             type="button"
             onClick={() => onDone()}
-            className="flex-1 border border-gray-200 text-gray-600 font-medium py-3 rounded-xl text-sm hover:bg-gray-50 transition-colors"
+            className="flex-1 border border-default dark:border-default text-stone-600 dark:text-tertiary font-medium py-3 rounded-xl text-sm hover:bg-stone-50 dark:hover:bg-surface-alt/60 transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-green-300 text-white font-semibold py-3 rounded-xl text-sm transition-colors"
+            className="flex-1 btn-primary-bg btn-primary-hover disabled:bg-emerald-300 dark:disabled:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors"
           >
             {isSubmitting ? 'Saving...' : isEdit ? 'Save changes' : 'Add product'}
           </button>
@@ -458,9 +458,9 @@ export default function ProductForm({ product, onDone }: Props) {
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-stone-700 dark:text-tertiary mb-1.5">{label}</label>
       {children}
-      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+      {error && <p className="text-red-500 dark:text-red-400 text-xs mt-1">{error}</p>}
     </div>
   )
 }
@@ -468,7 +468,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 function inputClass(hasError: boolean) {
   return `w-full px-3 py-2.5 rounded-xl border text-sm focus:outline-none transition-colors ${
     hasError
-      ? 'border-red-300 bg-red-50 focus:border-red-400'
-      : 'border-gray-200 bg-white focus:border-green-400'
+      ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 focus:border-red-400 dark:focus:border-red-500'
+      : 'border-default dark:border-default bg-white dark:bg-surface-dark focus:border-accent dark:focus:border-accent'
   }`
 }
