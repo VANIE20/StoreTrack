@@ -23,6 +23,19 @@ import type { Product, Transaction } from '../types'
 import { formatDate } from '../utils'
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+
+// Tell TypeScript about the Google Identity Services global
+declare const google: {
+  accounts: {
+    oauth2: {
+      initTokenClient: (config: {
+        client_id: string
+        scope: string
+        callback: (response: { access_token?: string; error?: string }) => void
+      }) => { requestAccessToken: (options?: { prompt?: string }) => void }
+    }
+  }
+}
 const SCOPES = 'https://www.googleapis.com/auth/drive.file'
 const FOLDER_NAME = 'StoreTrack Backups'
 

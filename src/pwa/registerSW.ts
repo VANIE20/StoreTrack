@@ -35,8 +35,11 @@ export function registerSW() {
 
       // Wire Background Sync tag when coming back online
       window.addEventListener('online', () => {
-        if (registration.sync) {
-          registration.sync.register('storetrack-sync').catch(() => {})
+        const reg = registration as ServiceWorkerRegistration & {
+          sync?: { register: (tag: string) => Promise<void> }
+        }
+        if (reg.sync) {
+          reg.sync.register('storetrack-sync').catch(() => {})
         }
       })
     } catch (err) {
