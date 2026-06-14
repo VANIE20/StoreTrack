@@ -94,31 +94,47 @@ function getAccessToken(): Promise<string> {
 
 // ── Drive API helpers ─────────────────────────────────────────────────────────
 
-async function findOrCreateFolder(token: string): Promise<string> {
-  // Search for existing folder
+async function findOrCreateSubfolder(
+  token: string,
+  name: string,
+  parentId?: string
+): Promise<string> {
+  const parentClause = parentId ? `+and+%22${parentId}%22+in+parents` : ''
+  const q = `name%3D%22${encodeURIComponent(name)}%22+and+mimeType%3D%22application%2Fvnd.google-apps.folder%22+and+trashed%3Dfalse${parentClause}`
   const searchRes = await fetch(
-    `https://www.googleapis.com/drive/v3/files?q=name%3D%22${encodeURIComponent(FOLDER_NAME)}%22+and+mimeType%3D%22application%2Fvnd.google-apps.folder%22+and+trashed%3Dfalse&fields=files(id%2Cname)`,
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`,
     { headers: { Authorization: `Bearer ${token}` } }
   )
   const searchData = await searchRes.json()
-  if (searchData.files?.length > 0) {
-    return searchData.files[0].id as string
-  }
+  if (searchData.files?.length > 0) return searchData.files[0].id as string
 
-  // Create folder
+  const body: Record<string, unknown> = {
+    name,
+    mimeType: 'application/vnd.google-apps.folder',
+  }
+  if (parentId) body.parents = [parentId]
+
   const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      name: FOLDER_NAME,
-      mimeType: 'application/vnd.google-apps.folder',
-    }),
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   })
   const folder = await createRes.json()
   return folder.id as string
+}
+
+// Builds: StoreTrack Backups / 2025 / June / 14
+async function findOrCreateDayFolder(token: string): Promise<string> {
+  const now = new Date()
+  const year  = String(now.getFullYear())
+  const month = now.toLocaleString('en-US', { month: 'long' })
+  const day   = String(now.getDate()).padStart(2, '0')
+
+  const root     = await findOrCreateSubfolder(token, FOLDER_NAME)
+  const yearDir  = await findOrCreateSubfolder(token, year,  root)
+  const monthDir = await findOrCreateSubfolder(token, month, yearDir)
+  const dayDir   = await findOrCreateSubfolder(token, day,   monthDir)
+  return dayDir
 }
 
 async function uploadFile(
@@ -207,8 +223,8 @@ export async function syncToGoogleDrive(business_id: string): Promise<DriveBacku
       buildTransactionsCSV(business_id),
     ])
 
-    // 3. Find / create folder
-    const folderId = await findOrCreateFolder(token)
+    // 3. Find / create year → month → day folder
+    const folderId = await findOrCreateDayFolder(token)
 
     // 4. Upload both files
     const today = new Date().toISOString().slice(0, 10)

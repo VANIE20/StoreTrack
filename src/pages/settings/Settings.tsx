@@ -2,7 +2,7 @@
 // STORETRACK - SETTINGS
 // src/pages/settings/Settings.tsx
 // ============================================
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { updateBusiness } from '../../supabase/business'
 import { changePassword } from '../../supabase/auth'
@@ -10,6 +10,15 @@ import { exportProductsCSV, exportTransactionsCSV, exportTransactionItemsCSV } f
 import { exportProductsExcel, exportTransactionsExcel } from '../../backup/excelExport'
 import { syncToGoogleDrive, isGoogleDriveConfigured } from '../../backup/googleDriveSync'
 import { exportToUSB, supportsDirectoryPicker } from '../../backup/usbExport'
+import {
+  subscribeToPush,
+  unsubscribeFromPush,
+  saveBackupSchedule,
+  getBackupSchedule,
+  getPushPermission,
+  isCurrentlySubscribed,
+  type BackupSchedule,
+} from '../../backup/autoBackup'
 
 type ExportKey =
   | 'csv-products' | 'csv-transactions' | 'csv-items'
@@ -40,6 +49,29 @@ export default function Settings() {
   const [exporting, setExporting] = useState<ExportKey | null>(null)
   const [exportMsg, setExportMsg] = useState<{ text: string; ok: boolean } | null>(null)
 
+  // ── Auto backup ──────────────────────────────────────────────────────────────
+  const [schedule, setSchedule]         = useState<BackupSchedule | null>(null)
+  const [backupTime, setBackupTime]     = useState('02:00')
+  const [timezone]                      = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const [pushSubscribed, setPushSubscribed] = useState(false)
+  const [pushPermission, setPushPermission] = useState<string>('default')
+  const [savingSchedule, setSavingSchedule] = useState(false)
+  const [scheduleMsg, setScheduleMsg]   = useState('')
+  const [scheduleErr, setScheduleErr]   = useState('')
+
+  useEffect(() => {
+    if (!bid) return
+    // Load existing schedule + push state
+    getBackupSchedule(bid).then((s) => {
+      if (s) {
+        setSchedule(s)
+        setBackupTime(s.backup_time)
+      }
+    })
+    isCurrentlySubscribed().then(setPushSubscribed)
+    setPushPermission(getPushPermission())
+  }, [bid])
+
   // ── Handlers ────────────────────────────────────────────────────────────────
 
   const handleSaveStore = async () => {
@@ -69,6 +101,42 @@ export default function Settings() {
     if (!result.success) { setPasswordErr(result.error ?? 'Failed to update password.'); return }
     setNewPassword(''); setConfirmPassword('')
     setPasswordMsg('Password updated.')
+  }
+
+  const handleSaveSchedule = async () => {
+    if (!bid) return
+    setSavingSchedule(true); setScheduleErr(''); setScheduleMsg('')
+    const [ok1, ok2] = await Promise.all([
+      saveBackupSchedule(bid, backupTime, timezone),
+      pushSubscribed ? Promise.resolve(true) : Promise.resolve(true), // push sub handled separately
+    ])
+    setSavingSchedule(false)
+    if (!ok1) { setScheduleErr('Failed to save schedule.'); return }
+    setSchedule({ backup_time: backupTime, timezone, last_backed_up: schedule?.last_backed_up ?? null })
+    setScheduleMsg('Schedule saved.')
+  }
+
+  const handleTogglePush = async () => {
+    if (!bid) return
+    setScheduleErr(''); setScheduleMsg('')
+    if (pushSubscribed) {
+      await unsubscribeFromPush()
+      setPushSubscribed(false)
+      setScheduleMsg('Notifications disabled.')
+    } else {
+      const ok = await subscribeToPush(bid)
+      if (ok) {
+        setPushSubscribed(true)
+        setPushPermission('granted')
+        setScheduleMsg('Notifications enabled! Set a time and save.')
+      } else {
+        setScheduleErr(
+          Notification.permission === 'denied'
+            ? 'Notifications are blocked. Allow them in browser settings.'
+            : 'Could not enable notifications.'
+        )
+      }
+    }
   }
 
   const runExport = async (key: ExportKey, fn: () => Promise<{ count: number } | { success: boolean; error?: string; filesWritten?: string[]; webViewLink?: string }>) => {
@@ -191,6 +259,80 @@ export default function Settings() {
           </button>
         </div>
       </div>
+
+      {/* ── Auto Google Drive Backup ───────────────────────────────────────── */}
+      {isAdmin && (
+        <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">
+          <div>
+            <p className="text-sm font-semibold text-gray-900">Auto backup to Google Drive</p>
+            <p className="text-xs text-gray-400 mt-0.5">
+              Backs up automatically every day at your chosen time — even when the app is closed (requires PWA install).
+            </p>
+          </div>
+
+          {/* Time picker */}
+          <div>
+            <label className="text-xs font-medium text-gray-500 mb-1.5 block">Backup time</label>
+            <input
+              type="time"
+              value={backupTime}
+              onChange={e => setBackupTime(e.target.value)}
+              className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-green-400"
+            />
+            <p className="text-xs text-gray-400 mt-1">
+              Timezone: {timezone}
+            </p>
+          </div>
+
+          {/* Push notification toggle */}
+          <div className="flex items-center justify-between py-3 border border-gray-100 rounded-xl px-4">
+            <div>
+              <p className="text-sm font-medium text-gray-700">Backup notifications</p>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {pushSubscribed
+                  ? 'This device will be notified after each backup.'
+                  : 'Enable to receive a confirmation after each backup.'}
+              </p>
+            </div>
+            <button
+              onClick={handleTogglePush}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                pushSubscribed ? 'bg-green-500' : 'bg-gray-200'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                  pushSubscribed ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Last backed up */}
+          {schedule?.last_backed_up && (
+            <p className="text-xs text-gray-400">
+              Last backed up:{' '}
+              {new Date(schedule.last_backed_up).toLocaleString('en-PH', {
+                month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
+              })}
+            </p>
+          )}
+
+          {scheduleErr && <p className="text-xs text-red-500">{scheduleErr}</p>}
+          {scheduleMsg && <p className="text-xs text-green-600">{scheduleMsg}</p>}
+
+          <button
+            onClick={handleSaveSchedule}
+            disabled={savingSchedule || !isGoogleDriveConfigured()}
+            className="text-sm font-medium text-white bg-green-600 px-4 py-2.5 rounded-xl hover:bg-green-700 disabled:opacity-50"
+          >
+            {savingSchedule ? 'Saving...' : 'Save schedule'}
+          </button>
+          {!isGoogleDriveConfigured() && (
+            <p className="text-xs text-amber-500">Set VITE_GOOGLE_CLIENT_ID in .env to enable auto backup.</p>
+          )}
+        </div>
+      )}
 
       {/* ── CSV export ───────────────────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">

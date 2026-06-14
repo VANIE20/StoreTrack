@@ -6,6 +6,8 @@
 // Exposes usePWAInstall() hook for the install
 // prompt banner in Layout.tsx.
 // ============================================
+import { listenForAutoBackup, handleAutoBackupOnLoad } from '../backup/autoBackup'
+import { useAuthStore } from '../store/authStore'
 
 // ── Service worker registration ───────────────────────────────────────────────
 
@@ -27,7 +29,6 @@ export function registerSW() {
             newWorker.state === 'installed' &&
             navigator.serviceWorker.controller
           ) {
-            // A new version is cached; you could show a "reload to update" toast here
             console.log('[StoreTrack SW] Update available — reload to apply.')
           }
         })
@@ -42,6 +43,29 @@ export function registerSW() {
           reg.sync.register('storetrack-sync').catch(() => {})
         }
       })
+
+      // Start listening for auto-backup messages from the SW.
+      // We wait until auth is ready so we have a business_id.
+      const waitForAuth = () => {
+        const { user } = useAuthStore.getState()
+        if (user?.profile.business_id) {
+          const bid = user.profile.business_id
+          listenForAutoBackup(bid)
+          handleAutoBackupOnLoad(bid)
+        } else {
+          // Poll until logged in (covers page reload before auth resolves)
+          const unsub = useAuthStore.subscribe((state) => {
+            if (state.user?.profile.business_id) {
+              const bid = state.user.profile.business_id
+              listenForAutoBackup(bid)
+              handleAutoBackupOnLoad(bid)
+              unsub()
+            }
+          })
+        }
+      }
+
+      waitForAuth()
     } catch (err) {
       console.error('[StoreTrack SW] Registration failed:', err)
     }
@@ -49,9 +73,6 @@ export function registerSW() {
 }
 
 // ── Install prompt ────────────────────────────────────────────────────────────
-// The browser fires `beforeinstallprompt` when the app meets PWA criteria.
-// We capture it so we can trigger it from a UI button instead of the
-// default browser banner.
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -74,7 +95,6 @@ window.addEventListener('appinstalled', () => {
 
 export function onInstallAvailable(fn: (canInstall: boolean) => void): () => void {
   listeners.push(fn)
-  // Immediately notify if already available
   fn(deferredPrompt !== null)
   return () => {
     const i = listeners.indexOf(fn)
