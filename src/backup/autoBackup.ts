@@ -155,7 +155,7 @@ export function listenForAutoBackup(business_id: string): () => void {
       console.log("[autoBackup] Skipped — auto backup is paused.")
       return
     }
-    const result = await syncToGoogleDrive(business_id)
+    const result = await syncToGoogleDrive(business_id, 'auto')
 
     // Reply to the SW so it can show the right notification
     const reg = await navigator.serviceWorker.ready
@@ -178,7 +178,7 @@ export async function handleAutoBackupOnLoad(business_id: string): Promise<void>
   window.history.replaceState({}, '', newUrl)
 
   // Run the backup
-  await syncToGoogleDrive(business_id)
+  await syncToGoogleDrive(business_id, 'auto')
 }
 
 // ── Current push permission state ─────────────────────────────────────────────

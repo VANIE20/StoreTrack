@@ -127,20 +127,71 @@ async function findOrCreateDayFolder(token: string): Promise<string> {
   return dayDir
 }
 
+// Fetch all files in the folder in ONE API call and return a name→id map.
+// Uses pagination so it works correctly even with thousands of files.
+async function listFolderFiles(
+  token: string,
+  folderId: string
+): Promise<Map<string, string>> {
+  const nameToId = new Map<string, string>()
+  let pageToken: string | undefined
+
+  do {
+    const params = new URLSearchParams({
+      q: `"${folderId}" in parents and trashed=false`,
+      fields: 'nextPageToken,files(id,name)',
+      pageSize: '1000',
+    })
+    if (pageToken) params.set('pageToken', pageToken)
+
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files?${params}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+    const data = await res.json()
+    for (const file of data.files ?? []) {
+      nameToId.set(file.name, file.id)
+    }
+    pageToken = data.nextPageToken
+  } while (pageToken)
+
+  return nameToId
+}
+
 async function uploadFile(
   token: string,
+  existingId: string | undefined,
   folderId: string,
   fileName: string,
   content: string,
   mimeType: string
 ): Promise<{ id: string; webViewLink: string }> {
+  const fileBlob = new Blob(['\uFEFF' + content], { type: mimeType })
+
+  if (existingId) {
+    // File already exists — update it in place (no duplicate)
+    const form = new FormData()
+    form.append('file', fileBlob)
+
+    const res = await fetch(
+      `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart&fields=id,webViewLink`,
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      }
+    )
+    return res.json()
+  }
+
+  // No existing file — create a new one
   const metadata = { name: fileName, parents: [folderId] }
   const form = new FormData()
   form.append(
     'metadata',
     new Blob([JSON.stringify(metadata)], { type: 'application/json' })
   )
-  form.append('file', new Blob(['\uFEFF' + content], { type: mimeType }))
+  form.append('file', fileBlob)
 
   const res = await fetch(
     'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',
@@ -202,7 +253,27 @@ async function buildTransactionsCSV(business_id: string): Promise<string> {
 
 // ── Main export ───────────────────────────────────────────────────────────────
 
-export async function syncToGoogleDrive(business_id: string): Promise<DriveBackupResult> {
+async function logBackup(
+  business_id: string,
+  user_id: string,
+  file_name: string,
+  status: 'success' | 'failed',
+  error_message?: string
+): Promise<void> {
+  await supabase.from('backup_logs').insert({
+    business_id,
+    backup_type: 'google_drive',
+    file_name,
+    performed_by: user_id,
+    status,
+    ...(error_message ? { error_message } : {}),
+  })
+}
+
+export async function syncToGoogleDrive(business_id: string, user_id: string): Promise<DriveBackupResult> {
+  const today = new Date().toISOString().slice(0, 10)
+  const backupName = `storetrack-backup-${today}`
+
   try {
     // 1. Auth
     const token = await getAccessToken()
@@ -216,21 +287,32 @@ export async function syncToGoogleDrive(business_id: string): Promise<DriveBacku
     // 3. Find / create year → month → day folder
     const folderId = await findOrCreateDayFolder(token)
 
-    // 4. Upload both files
-    const today = new Date().toISOString().slice(0, 10)
+    // 4. List existing files in the folder once (single API call, handles any folder size)
+    const pName = `storetrack-products-${today}.csv`
+    const tName = `storetrack-transactions-${today}.csv`
+    const existing = await listFolderFiles(token, folderId)
+
+    // 5. Upload both files in parallel — update if already exists, create if not
     const [pFile, tFile] = await Promise.all([
-      uploadFile(token, folderId, `storetrack-products-${today}.csv`, productsCsv, 'text/csv'),
-      uploadFile(token, folderId, `storetrack-transactions-${today}.csv`, transactionsCsv, 'text/csv'),
+      uploadFile(token, existing.get(pName), folderId, pName, productsCsv, 'text/csv'),
+      uploadFile(token, existing.get(tName), folderId, tName, transactionsCsv, 'text/csv'),
     ])
+
+    // 6. Log success to DB
+    await logBackup(business_id, user_id, backupName, 'success')
 
     return {
       success: true,
       fileId: pFile.id,
-      fileName: `storetrack-backup-${today}`,
+      fileName: backupName,
       webViewLink: tFile.webViewLink,
     }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Google Drive sync failed'
+
+    // Log failure to DB (best-effort — don't throw if this also fails)
+    await logBackup(business_id, user_id, backupName, 'failed', message).catch(() => {})
+
     return { success: false, error: message }
   }
 }

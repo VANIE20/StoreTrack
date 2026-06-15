@@ -4,6 +4,7 @@
 // Design: Unified light sidebar · Indigo accent · Clean slate
 // ============================================
 import { useState } from 'react'
+import { useOffline } from '../../hooks/useOffline'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import { signOut } from '../../supabase/auth'
@@ -101,6 +102,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const { user, logout } = useAuthStore()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const { isOnline, pendingCount } = useOffline()
 
   const role = user?.profile.role ?? 'cashier'
   const visibleNav = navItems.filter(item => item.roles.includes(role))
@@ -136,6 +138,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </header>
+        {!isOnline && (
+          <div className="flex items-center gap-2 px-4 py-2 text-xs font-medium"
+            style={{ background: 'var(--warning-light, #fef3c7)', color: 'var(--warning, #b45309)' }}>
+            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M6.343 6.343a9 9 0 000 12.728M9.172 9.172a5 5 0 000 7.07M12 12h.01" />
+            </svg>
+            Offline mode{pendingCount > 0 ? ` — ${pendingCount} sale${pendingCount > 1 ? 's' : ''} pending sync` : ''}
+          </div>
+        )}
         <main className="flex-1 overflow-hidden p-4 md:p-6">{children}</main>
       </div>
     )
@@ -243,6 +254,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="w-9" /> {/* spacer */}
         </header>
 
+        {!isOnline && (
+          <div className="flex items-center gap-2 px-5 py-2 text-xs font-medium"
+            style={{ background: 'var(--warning-light, #fef3c7)', color: 'var(--warning, #b45309)' }}>
+            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M6.343 6.343a9 9 0 000 12.728M9.172 9.172a5 5 0 000 7.07M12 12h.01" />
+            </svg>
+            Offline mode{pendingCount > 0 ? ` — ${pendingCount} sale${pendingCount > 1 ? 's' : ''} pending sync` : ''}
+          </div>
+        )}
         <main className="flex-1 overflow-auto p-5 md:p-8">
           {children}
         </main>

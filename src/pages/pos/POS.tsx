@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { useCartStore } from '../../store/cartStore'
 import { searchProducts } from '../../supabase/products'
+import { cacheProducts, searchCachedProducts } from '../../offline/indexedDB'
 import { formatCurrency, unitLabel } from '../../utils'
 import type { Product } from '../../types'
 import CheckoutModal from './CheckoutModal'
@@ -190,13 +191,26 @@ export default function POS() {
 
   const activeTab = cartStore.getActiveTab()
 
+  // Seed the local product cache once when online
+  useEffect(() => {
+    if (!navigator.onLine) return
+    searchProducts(business_id, '').then(products => {
+      if (products.length > 0) cacheProducts(products)
+    }).catch(() => {})
+  }, [business_id])
+
   useEffect(() => {
     if (!query.trim()) { setResults([]); return }
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(async () => {
       setSearching(true)
-      const products = await searchProducts(business_id, query.trim())
-      setResults(products)
+      if (navigator.onLine) {
+        const products = await searchProducts(business_id, query.trim())
+        setResults(products)
+      } else {
+        const products = await searchCachedProducts(business_id, query.trim())
+        setResults(products)
+      }
       setSearching(false)
     }, 250)
     return () => clearTimeout(debounceRef.current)
@@ -226,7 +240,9 @@ export default function POS() {
     setShowScanner(false)
     setQuery(barcode)
     setSearching(true)
-    const products = await searchProducts(business_id, barcode)
+    const products = navigator.onLine
+      ? await searchProducts(business_id, barcode)
+      : await searchCachedProducts(business_id, barcode)
     setResults(products)
     setSearching(false)
     if (products.length === 1 && products[0].stock_qty > 0) handleAddProduct(products[0])

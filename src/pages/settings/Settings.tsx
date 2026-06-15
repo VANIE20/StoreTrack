@@ -449,7 +449,7 @@ export default function Settings() {
           )}
         </p>
         <button
-          onClick={() => runExport('drive', () => syncToGoogleDrive(bid))}
+          onClick={() => runExport('drive', () => syncToGoogleDrive(bid, user?.id ?? ''))}
           disabled={exporting !== null || !isGoogleDriveConfigured()}
           className="w-full flex items-center justify-between text-sm font-medium px-4 py-3 rounded-xl border disabled:opacity-50 transition-colors"
           style={{ color: 'var(--text-primary)', borderColor: 'var(--border)', background: 'transparent' }}

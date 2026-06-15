@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { useCartStore } from '../../store/cartStore'
 import { checkout } from '../../supabase/transactions'
+import { queueTransaction } from '../../offline/syncQueue'
 import { searchCustomers } from '../../supabase/customers'
 import { formatCurrency } from '../../utils'
 import type { Tab, PaymentMethod, Transaction, Customer } from '../../types'
@@ -98,19 +99,46 @@ export default function CheckoutModal({ tab, total, onClose, onSuccess }: Props)
     setLoading(true)
     setError('')
 
-    const result = await checkout(
-      {
-        tab,
+    const checkoutData = {
+      tab,
+      payment_method: payment,
+      ref_number: refNumber || undefined,
+      customer_id: customerId,
+      customer_name: customerName || undefined,
+      amount_tendered: isCash ? (tendered || finalTotal) : finalTotal,
+      discount_amount: discountAmt,
+    }
+
+    // ── Offline: queue locally and show a pending receipt ──
+    if (!navigator.onLine) {
+      const receipt_id = await queueTransaction(checkoutData, business_id, cashier_id)
+      setLoading(false)
+      if (customerName) setTabCustomer(tab.id, { id: customerId, name: customerName })
+      // Build a minimal offline receipt so the cashier can print/show it
+      setReceipt({
+        id: receipt_id,
+        receipt_id,
+        business_id,
+        cashier_id,
+        tab_id: tab.id,
         payment_method: payment,
-        ref_number: refNumber || undefined,
-        customer_id: customerId,
-        customer_name: customerName || undefined,
-        amount_tendered: isCash ? (tendered || finalTotal) : finalTotal,
+        subtotal: tab.items.reduce((s, i) => s + i.unit_price * i.qty, 0),
         discount_amount: discountAmt,
-      },
-      business_id,
-      cashier_id
-    )
+        total_amount: finalTotal,
+        amount_tendered: isCash ? (tendered || finalTotal) : finalTotal,
+        change_amount: change,
+        status: 'pending_sync',
+        customer_id: customerId ?? null,
+        customer_name: customerName || null,
+        ref_number: refNumber || null,
+        created_at: new Date().toISOString(),
+        items: [],
+      } as any)
+      return
+    }
+
+    // ── Online: sync to Supabase immediately ──
+    const result = await checkout(checkoutData, business_id, cashier_id)
 
     setLoading(false)
 
